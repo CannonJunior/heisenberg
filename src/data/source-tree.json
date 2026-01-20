@@ -1,18 +1,171 @@
 {
-  "generated_at": "2026-01-19T22:23:45.145539",
+  "generated_at": "2026-01-20T07:52:25.620409",
   "project_name": "Heisenberg",
   "root": "/home/junior/src/heisenberg",
   "totals": {
-    "files": 11,
-    "directories": 5,
-    "lines": 2672,
-    "size": 71198
+    "files": 27,
+    "directories": 12,
+    "lines": 4894,
+    "size": 1730217
   },
   "tree": {
     "name": "heisenberg",
     "type": "directory",
     "path": ".",
     "children": [
+      {
+        "name": "backend",
+        "type": "directory",
+        "path": "backend",
+        "children": [
+          {
+            "name": "models",
+            "type": "directory",
+            "path": "backend/models",
+            "children": [
+              {
+                "name": "__init__.py",
+                "type": "file",
+                "path": "backend/models/__init__.py",
+                "extension": ".py",
+                "size": 204,
+                "lines": 3
+              },
+              {
+                "name": "earnings.py",
+                "type": "file",
+                "path": "backend/models/earnings.py",
+                "extension": ".py",
+                "size": 1436,
+                "lines": 45
+              },
+              {
+                "name": "stock.py",
+                "type": "file",
+                "path": "backend/models/stock.py",
+                "extension": ".py",
+                "size": 4012,
+                "lines": 123
+              }
+            ]
+          },
+          {
+            "name": "routes",
+            "type": "directory",
+            "path": "backend/routes",
+            "children": [
+              {
+                "name": "__init__.py",
+                "type": "file",
+                "path": "backend/routes/__init__.py",
+                "extension": ".py",
+                "size": 112,
+                "lines": 3
+              },
+              {
+                "name": "earnings.py",
+                "type": "file",
+                "path": "backend/routes/earnings.py",
+                "extension": ".py",
+                "size": 2843,
+                "lines": 82
+              },
+              {
+                "name": "stock.py",
+                "type": "file",
+                "path": "backend/routes/stock.py",
+                "extension": ".py",
+                "size": 2132,
+                "lines": 57
+              }
+            ]
+          },
+          {
+            "name": "services",
+            "type": "directory",
+            "path": "backend/services",
+            "children": [
+              {
+                "name": "__init__.py",
+                "type": "file",
+                "path": "backend/services/__init__.py",
+                "extension": ".py",
+                "size": 164,
+                "lines": 4
+              },
+              {
+                "name": "database.py",
+                "type": "file",
+                "path": "backend/services/database.py",
+                "extension": ".py",
+                "size": 1613,
+                "lines": 61
+              },
+              {
+                "name": "earnings_service.py",
+                "type": "file",
+                "path": "backend/services/earnings_service.py",
+                "extension": ".py",
+                "size": 5436,
+                "lines": 184
+              },
+              {
+                "name": "stock_service.py",
+                "type": "file",
+                "path": "backend/services/stock_service.py",
+                "extension": ".py",
+                "size": 13426,
+                "lines": 299
+              }
+            ]
+          },
+          {
+            "name": "main.py",
+            "type": "file",
+            "path": "backend/main.py",
+            "extension": ".py",
+            "size": 1236,
+            "lines": 48
+          },
+          {
+            "name": "requirements.txt",
+            "type": "file",
+            "path": "backend/requirements.txt",
+            "extension": ".txt",
+            "size": 95,
+            "lines": 6
+          }
+        ]
+      },
+      {
+        "name": "database",
+        "type": "directory",
+        "path": "database",
+        "children": [
+          {
+            "name": "seed_data",
+            "type": "directory",
+            "path": "database/seed_data",
+            "children": [
+              {
+                "name": "earnings_seed.py",
+                "type": "file",
+                "path": "database/seed_data/earnings_seed.py",
+                "extension": ".py",
+                "size": 3219,
+                "lines": 87
+              }
+            ]
+          },
+          {
+            "name": "heisenberg.db",
+            "type": "file",
+            "path": "database/heisenberg.db",
+            "extension": ".db",
+            "size": 1585152
+          }
+        ]
+      },
       {
         "name": "scripts",
         "type": "directory",
@@ -34,6 +187,21 @@
         "path": "src",
         "children": [
           {
+            "name": "api",
+            "type": "directory",
+            "path": "src/api",
+            "children": [
+              {
+                "name": "client.js",
+                "type": "file",
+                "path": "src/api/client.js",
+                "extension": ".js",
+                "size": 3260,
+                "lines": 142
+              }
+            ]
+          },
+          {
             "name": "components",
             "type": "directory",
             "path": "src/components",
@@ -53,6 +221,14 @@
                 "extension": ".js",
                 "size": 22313,
                 "lines": 825
+              },
+              {
+                "name": "stock-details-modal.js",
+                "type": "file",
+                "path": "src/components/stock-details-modal.js",
+                "extension": ".js",
+                "size": 25502,
+                "lines": 835
               }
             ]
           },
@@ -62,12 +238,12 @@
             "path": "src/data",
             "children": [
               {
-                "name": "earnings-data.js",
+                "name": "source-tree.json",
                 "type": "file",
-                "path": "src/data/earnings-data.js",
-                "extension": ".js",
-                "size": 4341,
-                "lines": 213
+                "path": "src/data/source-tree.json",
+                "extension": ".json",
+                "size": 8451,
+                "lines": 317
               }
             ]
           },
@@ -91,8 +267,8 @@
             "type": "file",
             "path": "src/main.js",
             "extension": ".js",
-            "size": 4428,
-            "lines": 147
+            "size": 5634,
+            "lines": 185
           }
         ]
       },
@@ -101,16 +277,16 @@
         "type": "file",
         "path": "CLAUDE.md",
         "extension": ".md",
-        "size": 4843,
-        "lines": 168
+        "size": 7590,
+        "lines": 228
       },
       {
         "name": "index.html",
         "type": "file",
         "path": "index.html",
         "extension": ".html",
-        "size": 1727,
-        "lines": 58
+        "size": 1847,
+        "lines": 61
       },
       {
         "name": "package.json",
@@ -125,16 +301,16 @@
         "type": "file",
         "path": "start.sh",
         "extension": ".sh",
-        "size": 406,
-        "lines": 18
+        "size": 1359,
+        "lines": 54
       },
       {
         "name": "vite.config.js",
         "type": "file",
         "path": "vite.config.js",
         "extension": ".js",
-        "size": 176,
-        "lines": 12
+        "size": 217,
+        "lines": 14
       }
     ]
   }

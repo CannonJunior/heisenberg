@@ -14,6 +14,8 @@ This project provides tools for making decisions in the presence of uncertainty.
 | **Framework** | Vanilla JS / Web Components | Maximum modularity, no framework lock-in, easy embedding |
 | **Build Tool** | Vite | Fast, modern, supports module federation |
 | **Styling** | CSS Custom Properties | Themeable, lightweight, glassmorphism design |
+| **Backend** | FastAPI (Python) | REST API for data management |
+| **Database** | DuckDB | Lightweight, persistent, embedded SQL database |
 | **LLM** | Ollama (local) | Local LLM inference for predictions |
 
 ## Project Structure
@@ -21,18 +23,40 @@ This project provides tools for making decisions in the presence of uncertainty.
 ```
 heisenberg/
 ├── index.html                        # Main HTML entry point
-├── package.json                      # Project dependencies and scripts
+├── package.json                      # Frontend dependencies
+├── start.sh                          # Launch script (backend + frontend)
 ├── vite.config.js                    # Vite configuration
-├── CLAUDE.md                         # Project documentation
+├── backend/
+│   ├── main.py                       # FastAPI application
+│   ├── requirements.txt              # Python dependencies
+│   ├── models/
+│   │   ├── earnings.py               # Earnings models
+│   │   └── stock.py                  # Stock data models
+│   ├── routes/
+│   │   ├── earnings.py               # Earnings API endpoints
+│   │   └── stock.py                  # Stock data API endpoints
+│   └── services/
+│       ├── database.py               # DuckDB connection
+│       ├── earnings_service.py       # Earnings business logic
+│       └── stock_service.py          # Stock data fetching (yfinance)
+├── database/
+│   ├── heisenberg.db                 # DuckDB database file
+│   └── seed_data/
+│       └── earnings_seed.py          # Initial data seeding
+├── scripts/
+│   └── generate-source-tree.py       # Source tree generator
 └── src/
-    ├── main.js                       # Application entry point
+    ├── main.js                       # Frontend entry point
+    ├── api/
+    │   └── client.js                 # API client
     ├── components/
-    │   ├── earnings-calendar.js      # Modular earnings calendar (Web Component)
-    │   └── settings-panel.js         # Settings panel (Web Component)
+    │   ├── earnings-calendar.js      # Earnings calendar (Web Component)
+    │   ├── settings-panel.js         # Settings panel (Web Component)
+    │   └── stock-details-modal.js    # Stock details modal (Web Component)
     ├── data/
-    │   └── earnings-data.js          # Earnings calendar data
+    │   └── source-tree.json          # Project structure for settings
     └── styles/
-        └── main.css                  # Main stylesheet (CSS Variables)
+        └── main.css                  # Main stylesheet
 ```
 
 ## Design Principles
@@ -64,23 +88,28 @@ heisenberg/
 ## Development Commands
 
 ```bash
-# Install dependencies
-npm install
+# Start everything (backend + frontend)
+./start.sh
 
-# Run development server (port 3556)
+# Or manually:
+# 1. Start backend
+cd backend && source .venv/bin/activate
+uvicorn main:app --port 8000
+
+# 2. Start frontend (separate terminal)
 npm run dev
 
 # Build for production
 npm run build
 
-# Preview production build
-npm run preview
-
+# Seed database manually
+python database/seed_data/earnings_seed.py
 ```
 
 ## Port Configuration
 
-**This project runs on port 3556**
+- **Frontend:** port 3556
+- **Backend API:** port 8001
 
 ### Available Skills
 
@@ -119,17 +148,48 @@ skillsRegistry['my-skill'] = myNewSkill;
 
 | Service | Port | Description |
 |---------|------|-------------|
-| Heisenberg | 3556 | This project's web UI |
+| Frontend | 3556 | Vite dev server (web UI) |
+| Backend | 8001 | FastAPI server (REST API) |
 | Ollama | 11434 | LLM inference server |
 
 ## Dependencies
 
-### Node.js
-- d3 - Data visualization
+### Node.js (Frontend)
 - vite - Build tool
+
+### Python (Backend)
+- fastapi - REST API framework
+- uvicorn - ASGI server
+- duckdb - Embedded database
+- pydantic - Data validation
+- yfinance - Stock market data
+- pandas - Data manipulation
 
 ### External
 - Ollama (port 11434) - Local LLM inference
+
+## API Endpoints
+
+### Earnings API
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/earnings` | List all earnings (with filters) |
+| GET | `/api/earnings/{id}` | Get earnings by ID |
+| GET | `/api/earnings/symbol/{symbol}` | Get earnings by stock symbol |
+| GET | `/api/earnings/dates` | Get all dates with earnings |
+| POST | `/api/earnings` | Create new earnings entry |
+| POST | `/api/earnings/bulk` | Create multiple entries |
+| PUT | `/api/earnings/{id}` | Update earnings entry |
+| DELETE | `/api/earnings/{id}` | Delete earnings entry |
+
+### Stock Data API
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/stock/{symbol}` | Get complete stock details |
+| GET | `/api/stock/{symbol}/quote` | Get current stock quote |
+| GET | `/api/stock/{symbol}/statistics` | Get technical statistics (moving averages, volume) |
+| GET | `/api/stock/{symbol}/earnings-history` | Get historical earnings reports |
+| GET | `/api/stock/{symbol}/analyst-estimates` | Get analyst estimates and ratings |
 
 ## Components
 

@@ -6,9 +6,10 @@
 // Import components
 import { EarningsCalendar } from './components/earnings-calendar.js';
 import { SettingsPanel } from './components/settings-panel.js';
+import { StockDetailsModal } from './components/stock-details-modal.js';
 
-// Import data
-import { earningsData } from './data/earnings-data.js';
+// Import API client
+import { earningsApi } from './api/client.js';
 
 // Register Web Components (they auto-register, but this ensures proper ordering)
 if (!customElements.get('earnings-calendar')) {
@@ -17,24 +18,60 @@ if (!customElements.get('earnings-calendar')) {
 if (!customElements.get('settings-panel')) {
   customElements.define('settings-panel', SettingsPanel);
 }
+if (!customElements.get('stock-details-modal')) {
+  customElements.define('stock-details-modal', StockDetailsModal);
+}
+
+// Store loaded earnings data
+let earningsData = [];
+
+/**
+ * Load earnings data from API
+ * @returns {Promise<Array>} Earnings data
+ */
+async function loadEarningsData() {
+  try {
+    const data = await earningsApi.getAll();
+    // Transform API response to match calendar format
+    return data.map(e => ({
+      symbol: e.symbol,
+      name: e.name,
+      date: e.date,
+      timing: e.timing
+    }));
+  } catch (error) {
+    console.error('Failed to load earnings from API:', error);
+    console.log('Make sure the backend is running on http://localhost:8000');
+    return [];
+  }
+}
 
 /**
  * Initialize the application
  */
-function initApp() {
+async function initApp() {
   console.log('Heisenberg - Initializing...');
 
   // Get component references
   const earningsCalendar = document.getElementById('earnings-calendar');
   const settingsPanel = document.getElementById('settings-panel');
   const settingsBtn = document.getElementById('settings-btn');
+  const stockModal = document.getElementById('stock-details-modal');
+
+  // Load earnings data from API
+  earningsData = await loadEarningsData();
+  console.log(`Loaded ${earningsData.length} earnings entries from API`);
 
   // Initialize earnings calendar with data
   if (earningsCalendar) {
     earningsCalendar.setEarnings(earningsData);
 
-    // Jump to January 21, 2026 to show the earnings data
-    earningsCalendar.jumpToDate(new Date(2026, 0, 21));
+    // Jump to first date with earnings, or January 21, 2026
+    if (earningsData.length > 0) {
+      earningsCalendar.jumpToDate(earningsData[0].date);
+    } else {
+      earningsCalendar.jumpToDate(new Date(2026, 0, 21));
+    }
 
     // Listen for date selection events
     earningsCalendar.addEventListener('date-selected', (e) => {
@@ -42,13 +79,13 @@ function initApp() {
       console.log('Earnings:', e.detail.earnings);
     });
 
-    // Listen for earnings click events
+    // Listen for earnings click events - open stock details modal
     earningsCalendar.addEventListener('earnings-click', (e) => {
       console.log('Earnings clicked:', e.detail);
-      // Future: Open prediction modal for this stock
+      if (stockModal && e.detail) {
+        stockModal.open(e.detail.symbol, e.detail.name);
+      }
     });
-
-    console.log(`Loaded ${earningsData.length} earnings entries`);
   }
 
   // Configure settings panel
@@ -56,7 +93,7 @@ function initApp() {
     settingsPanel.configure({
       projectName: 'Heisenberg',
       version: '0.1.0',
-      builtWith: 'Vite, D3.js, Web Components, Ollama',
+      builtWith: 'Vite, D3.js, Web Components, FastAPI, DuckDB',
       sourceTreeUrl: '/src/data/source-tree.json',
       sections: [
         { id: 'general', name: 'General', icon: '&#9881;' },
@@ -118,7 +155,7 @@ function initApp() {
 function handleSettingChange(setting, value, calendar) {
   switch (setting) {
     case 'autoJumpToEarnings':
-      if (value && calendar) {
+      if (value && calendar && earningsData.length > 0) {
         // Find next earnings date
         const today = new Date();
         const nextEarnings = earningsData.find(e => new Date(e.date) >= today);

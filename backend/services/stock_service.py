@@ -1,0 +1,299 @@
+"""
+Stock Service
+Fetches stock market data using yfinance
+"""
+
+import yfinance as yf
+import pandas as pd
+from typing import Optional
+from datetime import datetime, timedelta
+from models.stock import (
+    StockQuote, StockStatistics, EarningsHistory, EarningsHistoryItem,
+    AnalystEstimates, AnalystEstimate, AnalystRating, StockDetails
+)
+
+
+class StockService:
+    """Service for fetching stock market data."""
+
+    def __init__(self):
+        self._cache = {}
+        self._cache_ttl = 300  # 5 minutes
+
+    def _get_ticker(self, symbol: str) -> yf.Ticker:
+        """Get yfinance Ticker object."""
+        return yf.Ticker(symbol)
+
+    def get_quote(self, symbol: str) -> Optional[StockQuote]:
+        """Get current stock quote."""
+        try:
+            ticker = self._get_ticker(symbol)
+            info = ticker.info
+
+            if not info or 'regularMarketPrice' not in info:
+                return None
+
+            price = info.get('regularMarketPrice') or info.get('currentPrice', 0)
+            prev_close = info.get('regularMarketPreviousClose') or info.get('previousClose', 0)
+            change = price - prev_close if prev_close else 0
+            change_pct = (change / prev_close * 100) if prev_close else 0
+
+            return StockQuote(
+                symbol=symbol.upper(),
+                name=info.get('longName') or info.get('shortName', symbol),
+                price=price,
+                change=round(change, 2),
+                change_percent=round(change_pct, 2),
+                previous_close=prev_close,
+                open=info.get('regularMarketOpen') or info.get('open', 0),
+                day_high=info.get('regularMarketDayHigh') or info.get('dayHigh', 0),
+                day_low=info.get('regularMarketDayLow') or info.get('dayLow', 0),
+                volume=info.get('regularMarketVolume') or info.get('volume', 0),
+                avg_volume=info.get('averageVolume', 0),
+                market_cap=info.get('marketCap'),
+                pe_ratio=info.get('trailingPE'),
+                eps=info.get('trailingEps'),
+                dividend_yield=info.get('dividendYield'),
+                fifty_two_week_high=info.get('fiftyTwoWeekHigh', 0),
+                fifty_two_week_low=info.get('fiftyTwoWeekLow', 0),
+                timestamp=datetime.now()
+            )
+        except Exception as e:
+            print(f"Error fetching quote for {symbol}: {e}")
+            return None
+
+    def get_statistics(self, symbol: str) -> Optional[StockStatistics]:
+        """Get comparative stock statistics."""
+        try:
+            ticker = self._get_ticker(symbol)
+            info = ticker.info
+
+            # Get historical data for calculating moving averages
+            hist = ticker.history(period="1y")
+
+            if hist.empty:
+                return None
+
+            # Calculate moving averages
+            close = hist['Close']
+            volume = hist['Volume']
+
+            sma_50 = close.tail(50).mean() if len(close) >= 50 else None
+            sma_200 = close.tail(200).mean() if len(close) >= 200 else None
+
+            # EMA calculations
+            ema_50 = close.ewm(span=50, adjust=False).mean().iloc[-1] if len(close) >= 50 else None
+            ema_200 = close.ewm(span=200, adjust=False).mean().iloc[-1] if len(close) >= 200 else None
+
+            current_price = close.iloc[-1] if len(close) > 0 else 0
+
+            # Price vs SMA
+            price_vs_sma_50 = ((current_price - sma_50) / sma_50 * 100) if sma_50 else None
+            price_vs_sma_200 = ((current_price - sma_200) / sma_200 * 100) if sma_200 else None
+
+            # Volume averages
+            avg_vol_10d = int(volume.tail(10).mean()) if len(volume) >= 10 else None
+            avg_vol_50d = int(volume.tail(50).mean()) if len(volume) >= 50 else None
+            avg_vol_200d = int(volume.tail(200).mean()) if len(volume) >= 200 else None
+
+            return StockStatistics(
+                symbol=symbol.upper(),
+                sma_50=round(sma_50, 2) if sma_50 else None,
+                sma_200=round(sma_200, 2) if sma_200 else None,
+                ema_50=round(ema_50, 2) if ema_50 else None,
+                ema_200=round(ema_200, 2) if ema_200 else None,
+                price_vs_sma_50=round(price_vs_sma_50, 2) if price_vs_sma_50 else None,
+                price_vs_sma_200=round(price_vs_sma_200, 2) if price_vs_sma_200 else None,
+                avg_volume_10d=avg_vol_10d,
+                avg_volume_50d=avg_vol_50d,
+                avg_volume_200d=avg_vol_200d,
+                beta=info.get('beta'),
+                forward_pe=info.get('forwardPE'),
+                trailing_pe=info.get('trailingPE'),
+                peg_ratio=info.get('pegRatio'),
+                price_to_book=info.get('priceToBook'),
+                price_to_sales=info.get('priceToSalesTrailing12Months'),
+                profit_margin=info.get('profitMargins'),
+                operating_margin=info.get('operatingMargins'),
+                return_on_equity=info.get('returnOnEquity'),
+                return_on_assets=info.get('returnOnAssets')
+            )
+        except Exception as e:
+            print(f"Error fetching statistics for {symbol}: {e}")
+            return None
+
+    def get_earnings_history(self, symbol: str) -> Optional[EarningsHistory]:
+        """Get historical earnings reports."""
+        try:
+            ticker = self._get_ticker(symbol)
+
+            # Get earnings history
+            earnings = ticker.earnings_history
+
+            if earnings is None or earnings.empty:
+                # Try quarterly earnings as fallback
+                quarterly = ticker.quarterly_earnings
+                if quarterly is None or quarterly.empty:
+                    return EarningsHistory(symbol=symbol.upper(), history=[])
+
+                history = []
+                for idx, row in quarterly.iterrows():
+                    history.append(EarningsHistoryItem(
+                        date=idx.date() if hasattr(idx, 'date') else datetime.now().date(),
+                        quarter=str(idx),
+                        eps_actual=row.get('Earnings') if pd.notna(row.get('Earnings')) else None,
+                        revenue_actual=int(row.get('Revenue')) if pd.notna(row.get('Revenue')) else None
+                    ))
+                return EarningsHistory(symbol=symbol.upper(), history=history[-8:])
+
+            history = []
+            for idx, row in earnings.iterrows():
+                surprise = None
+                surprise_pct = None
+
+                eps_est = row.get('epsEstimate')
+                eps_act = row.get('epsActual')
+
+                if pd.notna(eps_est) and pd.notna(eps_act):
+                    surprise = eps_act - eps_est
+                    surprise_pct = (surprise / abs(eps_est) * 100) if eps_est != 0 else None
+
+                history.append(EarningsHistoryItem(
+                    date=idx.date() if hasattr(idx, 'date') else datetime.now().date(),
+                    quarter=row.get('quarter', str(idx)),
+                    eps_estimate=eps_est if pd.notna(eps_est) else None,
+                    eps_actual=eps_act if pd.notna(eps_act) else None,
+                    surprise=round(surprise, 4) if surprise else None,
+                    surprise_percent=round(surprise_pct, 2) if surprise_pct else None
+                ))
+
+            return EarningsHistory(symbol=symbol.upper(), history=history[-8:])
+        except Exception as e:
+            print(f"Error fetching earnings history for {symbol}: {e}")
+            return EarningsHistory(symbol=symbol.upper(), history=[])
+
+    def get_analyst_estimates(self, symbol: str) -> Optional[AnalystEstimates]:
+        """Get analyst estimates and ratings."""
+        try:
+            ticker = self._get_ticker(symbol)
+            info = ticker.info
+
+            # Get earnings estimates
+            earnings_est = ticker.earnings_estimate
+            revenue_est = ticker.revenue_estimate
+
+            current_quarter = None
+            next_quarter = None
+            current_year = None
+            next_year = None
+
+            if earnings_est is not None and not earnings_est.empty:
+                for col in earnings_est.columns:
+                    col_lower = str(col).lower()
+                    est = AnalystEstimate(
+                        period=str(col),
+                        eps_estimate=earnings_est.loc['avg', col] if 'avg' in earnings_est.index else None,
+                        eps_low=earnings_est.loc['low', col] if 'low' in earnings_est.index else None,
+                        eps_high=earnings_est.loc['high', col] if 'high' in earnings_est.index else None,
+                        num_analysts=int(earnings_est.loc['numberOfAnalysts', col]) if 'numberOfAnalysts' in earnings_est.index else None
+                    )
+
+                    if 'current' in col_lower and 'qtr' in col_lower:
+                        current_quarter = est
+                    elif 'next' in col_lower and 'qtr' in col_lower:
+                        next_quarter = est
+                    elif 'current' in col_lower and 'year' in col_lower:
+                        current_year = est
+                    elif 'next' in col_lower and 'year' in col_lower:
+                        next_year = est
+
+            # Get analyst ratings
+            recommendations = ticker.recommendations
+            rating = None
+
+            if recommendations is not None and not recommendations.empty:
+                # Get latest recommendations summary
+                recent = recommendations.tail(30)
+                if not recent.empty:
+                    # Count recommendation types
+                    rec_counts = recent['To Grade'].value_counts() if 'To Grade' in recent.columns else {}
+
+                    strong_buy = sum(1 for r in rec_counts.index if 'strong buy' in str(r).lower())
+                    buy = sum(1 for r in rec_counts.index if 'buy' in str(r).lower() and 'strong' not in str(r).lower())
+                    hold = sum(1 for r in rec_counts.index if 'hold' in str(r).lower() or 'neutral' in str(r).lower())
+                    sell = sum(1 for r in rec_counts.index if 'sell' in str(r).lower() and 'strong' not in str(r).lower())
+                    strong_sell = sum(1 for r in rec_counts.index if 'strong sell' in str(r).lower())
+
+                    # Determine overall recommendation
+                    total = strong_buy + buy + hold + sell + strong_sell
+                    if total > 0:
+                        score = (strong_buy * 5 + buy * 4 + hold * 3 + sell * 2 + strong_sell * 1) / total
+                        if score >= 4.5:
+                            rec = "Strong Buy"
+                        elif score >= 3.5:
+                            rec = "Buy"
+                        elif score >= 2.5:
+                            rec = "Hold"
+                        elif score >= 1.5:
+                            rec = "Sell"
+                        else:
+                            rec = "Strong Sell"
+                    else:
+                        rec = info.get('recommendationKey', 'N/A')
+
+                    rating = AnalystRating(
+                        symbol=symbol.upper(),
+                        recommendation=rec,
+                        target_price=info.get('targetMeanPrice'),
+                        target_low=info.get('targetLowPrice'),
+                        target_high=info.get('targetHighPrice'),
+                        num_analysts=info.get('numberOfAnalystOpinions'),
+                        strong_buy=strong_buy,
+                        buy=buy,
+                        hold=hold,
+                        sell=sell,
+                        strong_sell=strong_sell
+                    )
+            else:
+                # Fallback to info data
+                rating = AnalystRating(
+                    symbol=symbol.upper(),
+                    recommendation=info.get('recommendationKey', 'N/A'),
+                    target_price=info.get('targetMeanPrice'),
+                    target_low=info.get('targetLowPrice'),
+                    target_high=info.get('targetHighPrice'),
+                    num_analysts=info.get('numberOfAnalystOpinions')
+                )
+
+            return AnalystEstimates(
+                symbol=symbol.upper(),
+                current_quarter=current_quarter,
+                next_quarter=next_quarter,
+                current_year=current_year,
+                next_year=next_year,
+                rating=rating
+            )
+        except Exception as e:
+            print(f"Error fetching analyst estimates for {symbol}: {e}")
+            return AnalystEstimates(symbol=symbol.upper())
+
+    def get_stock_details(self, symbol: str) -> Optional[StockDetails]:
+        """Get complete stock details for modal display."""
+        quote = self.get_quote(symbol)
+        if not quote:
+            return None
+
+        statistics = self.get_statistics(symbol)
+        earnings_history = self.get_earnings_history(symbol)
+        analyst_estimates = self.get_analyst_estimates(symbol)
+
+        return StockDetails(
+            quote=quote,
+            statistics=statistics or StockStatistics(symbol=symbol.upper()),
+            earnings_history=earnings_history or EarningsHistory(symbol=symbol.upper(), history=[]),
+            analyst_estimates=analyst_estimates or AnalystEstimates(symbol=symbol.upper())
+        )
+
+
+# Singleton instance
+stock_service = StockService()
