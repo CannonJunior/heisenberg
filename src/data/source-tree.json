@@ -1,0 +1,141 @@
+{
+  "generated_at": "2026-01-19T22:23:45.145539",
+  "project_name": "Heisenberg",
+  "root": "/home/junior/src/heisenberg",
+  "totals": {
+    "files": 11,
+    "directories": 5,
+    "lines": 2672,
+    "size": 71198
+  },
+  "tree": {
+    "name": "heisenberg",
+    "type": "directory",
+    "path": ".",
+    "children": [
+      {
+        "name": "scripts",
+        "type": "directory",
+        "path": "scripts",
+        "children": [
+          {
+            "name": "generate-source-tree.py",
+            "type": "file",
+            "path": "scripts/generate-source-tree.py",
+            "extension": ".py",
+            "size": 4515,
+            "lines": 164
+          }
+        ]
+      },
+      {
+        "name": "src",
+        "type": "directory",
+        "path": "src",
+        "children": [
+          {
+            "name": "components",
+            "type": "directory",
+            "path": "src/components",
+            "children": [
+              {
+                "name": "earnings-calendar.js",
+                "type": "file",
+                "path": "src/components/earnings-calendar.js",
+                "extension": ".js",
+                "size": 22463,
+                "lines": 791
+              },
+              {
+                "name": "settings-panel.js",
+                "type": "file",
+                "path": "src/components/settings-panel.js",
+                "extension": ".js",
+                "size": 22313,
+                "lines": 825
+              }
+            ]
+          },
+          {
+            "name": "data",
+            "type": "directory",
+            "path": "src/data",
+            "children": [
+              {
+                "name": "earnings-data.js",
+                "type": "file",
+                "path": "src/data/earnings-data.js",
+                "extension": ".js",
+                "size": 4341,
+                "lines": 213
+              }
+            ]
+          },
+          {
+            "name": "styles",
+            "type": "directory",
+            "path": "src/styles",
+            "children": [
+              {
+                "name": "main.css",
+                "type": "file",
+                "path": "src/styles/main.css",
+                "extension": ".css",
+                "size": 5626,
+                "lines": 259
+              }
+            ]
+          },
+          {
+            "name": "main.js",
+            "type": "file",
+            "path": "src/main.js",
+            "extension": ".js",
+            "size": 4428,
+            "lines": 147
+          }
+        ]
+      },
+      {
+        "name": "CLAUDE.md",
+        "type": "file",
+        "path": "CLAUDE.md",
+        "extension": ".md",
+        "size": 4843,
+        "lines": 168
+      },
+      {
+        "name": "index.html",
+        "type": "file",
+        "path": "index.html",
+        "extension": ".html",
+        "size": 1727,
+        "lines": 58
+      },
+      {
+        "name": "package.json",
+        "type": "file",
+        "path": "package.json",
+        "extension": ".json",
+        "size": 360,
+        "lines": 17
+      },
+      {
+        "name": "start.sh",
+        "type": "file",
+        "path": "start.sh",
+        "extension": ".sh",
+        "size": 406,
+        "lines": 18
+      },
+      {
+        "name": "vite.config.js",
+        "type": "file",
+        "path": "vite.config.js",
+        "extension": ".js",
+        "size": 176,
+        "lines": 12
+      }
+    ]
+  }
+}

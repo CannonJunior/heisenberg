@@ -1,0 +1,17 @@
+{
+  "name": "heisenberg",
+  "version": "0.1.0",
+  "description": "Tools for making decisions in the presence of uncertainty",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3556",
+    "build": "vite build",
+    "preview": "vite preview --port 3556"
+  },
+  "dependencies": {
+    "d3": "^7.8.5"
+  },
+  "devDependencies": {
+    "vite": "^5.4.2"
+  }
+}

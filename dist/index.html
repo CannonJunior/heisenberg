@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heisenberg - Uncertainty Prediction Platform</title>
+  <script type="module" crossorigin src="/assets/index-D0D-Mp8N.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BtMDeHhh.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="header-left">
+          <h1 class="app-title">HEISENBERG</h1>
+          <p class="app-subtitle">Predictions in the Presence of Uncertainty</p>
+        </div>
+        <div class="header-right">
+          <button class="settings-btn" id="settings-btn" title="Settings">
+            <span class="icon">&#9881;</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="content-wrapper">
+        <!-- Calendar Section -->
+        <section class="calendar-section">
+          <div class="section-header">
+            <h2 class="section-title">Earnings Calendar</h2>
+            <p class="section-desc">Track quarterly earnings reports and create predictions</p>
+          </div>
+
+          <!-- Earnings Calendar Component -->
+          <earnings-calendar id="earnings-calendar"></earnings-calendar>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Heisenberg v0.1.0 - Built with uncertainty in mind</p>
+    </footer>
+  </div>
+
+  <!-- Settings Panel -->
+  <settings-panel
+    id="settings-panel"
+    project-name="Heisenberg"
+    version="0.1.0"
+    built-with="Vite, D3.js, Web Components">
+  </settings-panel>
+
+</body>
+</html>
