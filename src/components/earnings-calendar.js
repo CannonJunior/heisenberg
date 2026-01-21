@@ -36,7 +36,7 @@ export class EarningsCalendar extends HTMLElement {
     return `
       :host {
         display: block;
-        font-family: var(--calendar-font, system-ui, -apple-system, sans-serif);
+        font-family: var(--font-family, system-ui, -apple-system, sans-serif);
       }
 
       .calendar-wrapper {
@@ -53,10 +53,10 @@ export class EarningsCalendar extends HTMLElement {
 
       /* Month View */
       .month-container {
-        background: var(--calendar-bg, rgba(37, 37, 66, 0.5));
+        background: var(--calendar-bg);
         border-radius: 1rem;
         padding: 1.5rem;
-        border: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border: 1px solid var(--glass-border);
       }
 
       .month-header {
@@ -69,7 +69,7 @@ export class EarningsCalendar extends HTMLElement {
       .month-title {
         font-size: 1.25rem;
         font-weight: 600;
-        color: var(--calendar-text-primary, #fff);
+        color: var(--text-primary);
       }
 
       .month-nav {
@@ -80,10 +80,10 @@ export class EarningsCalendar extends HTMLElement {
       .nav-btn {
         width: 36px;
         height: 36px;
-        border: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border: 1px solid var(--glass-border);
         border-radius: 0.5rem;
-        background: var(--calendar-btn-bg, rgba(37, 37, 66, 0.8));
-        color: var(--calendar-text-secondary, #a0a0b0);
+        background: var(--calendar-btn-bg);
+        color: var(--text-secondary);
         cursor: pointer;
         transition: all 0.15s ease;
         display: flex;
@@ -93,9 +93,9 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .nav-btn:hover {
-        background: var(--calendar-btn-hover, rgba(76, 201, 240, 0.2));
-        border-color: var(--calendar-accent, #4cc9f0);
-        color: var(--calendar-accent, #4cc9f0);
+        background: var(--calendar-btn-hover);
+        border-color: var(--color-primary);
+        color: var(--color-primary);
       }
 
       /* Weekday Headers */
@@ -110,7 +110,7 @@ export class EarningsCalendar extends HTMLElement {
         text-align: center;
         font-size: 0.75rem;
         font-weight: 500;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
         padding: 0.5rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -126,7 +126,7 @@ export class EarningsCalendar extends HTMLElement {
       .day-cell {
         aspect-ratio: 1;
         min-height: 60px;
-        background: var(--calendar-day-bg, rgba(26, 26, 46, 0.5));
+        background: var(--calendar-day-bg);
         border: 1px solid transparent;
         border-radius: 0.5rem;
         padding: 0.375rem;
@@ -139,8 +139,8 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .day-cell:hover {
-        background: var(--calendar-day-hover, rgba(76, 201, 240, 0.1));
-        border-color: var(--calendar-border, rgba(255, 255, 255, 0.1));
+        background: var(--calendar-day-hover);
+        border-color: var(--glass-border);
         transform: scale(1.02);
         z-index: 1;
       }
@@ -150,32 +150,32 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .day-cell.today {
-        border-color: var(--calendar-accent, #4cc9f0);
-        background: rgba(76, 201, 240, 0.15);
+        border-color: var(--color-primary);
+        background: var(--calendar-day-hover);
       }
 
       .day-cell.selected {
-        background: var(--calendar-accent, #4cc9f0);
-        border-color: var(--calendar-accent, #4cc9f0);
+        background: var(--color-primary);
+        border-color: var(--color-primary);
       }
 
       .day-cell.selected .day-number {
-        color: var(--calendar-bg, #1a1a2e);
+        color: var(--bg-surface);
       }
 
       .day-cell.has-earnings {
-        border-color: var(--calendar-border, rgba(255, 255, 255, 0.2));
+        border-color: var(--glass-border);
       }
 
       .day-number {
         font-size: 0.875rem;
         font-weight: 500;
-        color: var(--calendar-text-primary, #fff);
+        color: var(--text-primary);
         margin-bottom: auto;
       }
 
       .day-cell.today .day-number {
-        color: var(--calendar-accent, #4cc9f0);
+        color: var(--color-primary);
         font-weight: 700;
       }
 
@@ -194,11 +194,11 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-dot.before {
-        background: var(--color-earnings-before, #4cc9f0);
+        background: var(--color-earnings-before);
       }
 
       .earnings-dot.after {
-        background: var(--color-earnings-after, #7b2cbf);
+        background: var(--color-earnings-after);
       }
 
       .day-cell:hover .earnings-dot {
@@ -207,9 +207,9 @@ export class EarningsCalendar extends HTMLElement {
 
       /* Day Detail Panel */
       .detail-container {
-        background: var(--calendar-bg, rgba(37, 37, 66, 0.5));
+        background: var(--calendar-bg);
         border-radius: 1rem;
-        border: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border: 1px solid var(--glass-border);
         overflow: hidden;
         display: flex;
         flex-direction: column;
@@ -217,8 +217,8 @@ export class EarningsCalendar extends HTMLElement {
 
       .detail-header {
         padding: 1.5rem;
-        background: var(--calendar-header-bg, rgba(37, 37, 66, 0.8));
-        border-bottom: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        background: var(--calendar-header-bg);
+        border-bottom: 1px solid var(--glass-border);
       }
 
       .detail-date-wrapper {
@@ -231,18 +231,18 @@ export class EarningsCalendar extends HTMLElement {
       .detail-day-number {
         font-size: 2.5rem;
         font-weight: 700;
-        color: var(--calendar-accent, #4cc9f0);
+        color: var(--color-primary);
         line-height: 1;
       }
 
       .detail-weekday {
         font-size: 1rem;
-        color: var(--calendar-text-secondary, #a0a0b0);
+        color: var(--text-secondary);
       }
 
       .detail-full-date {
         font-size: 0.875rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
       }
 
       /* Earnings List */
@@ -257,7 +257,7 @@ export class EarningsCalendar extends HTMLElement {
 
       .earnings-count {
         font-size: 0.75rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
         text-transform: uppercase;
         letter-spacing: 0.05em;
         margin-bottom: 0.5rem;
@@ -268,7 +268,7 @@ export class EarningsCalendar extends HTMLElement {
         align-items: center;
         gap: 0.75rem;
         padding: 0.875rem;
-        background: var(--calendar-item-bg, rgba(26, 26, 46, 0.6));
+        background: var(--calendar-item-bg);
         border-radius: 0.5rem;
         border-left: 3px solid;
         cursor: pointer;
@@ -276,24 +276,24 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-item.before {
-        border-left-color: var(--color-earnings-before, #4cc9f0);
+        border-left-color: var(--color-earnings-before);
       }
 
       .earnings-item.after {
-        border-left-color: var(--color-earnings-after, #7b2cbf);
+        border-left-color: var(--color-earnings-after);
       }
 
       .earnings-item:hover {
-        background: var(--calendar-item-hover, rgba(76, 201, 240, 0.1));
+        background: var(--calendar-item-hover);
         transform: translateX(4px);
       }
 
       .earnings-symbol {
         font-size: 1rem;
         font-weight: 600;
-        color: var(--calendar-text-primary, #fff);
+        color: var(--text-primary);
         min-width: 60px;
-        font-family: var(--font-mono, monospace);
+        font-family: var(--font-mono);
       }
 
       .earnings-info {
@@ -305,7 +305,7 @@ export class EarningsCalendar extends HTMLElement {
 
       .earnings-name {
         font-size: 0.8125rem;
-        color: var(--calendar-text-secondary, #a0a0b0);
+        color: var(--text-secondary);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -318,17 +318,17 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-timing.before {
-        color: var(--color-earnings-before, #4cc9f0);
+        color: var(--color-earnings-before);
       }
 
       .earnings-timing.after {
-        color: var(--color-earnings-after, #7b2cbf);
+        color: var(--color-earnings-after);
       }
 
       .empty-state {
         text-align: center;
         padding: 2rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .empty-state-icon {
@@ -347,7 +347,7 @@ export class EarningsCalendar extends HTMLElement {
         justify-content: center;
         gap: 1.5rem;
         padding: 1rem;
-        border-top: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border-top: 1px solid var(--glass-border);
       }
 
       .legend-item {
@@ -355,7 +355,7 @@ export class EarningsCalendar extends HTMLElement {
         align-items: center;
         gap: 0.5rem;
         font-size: 0.75rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .legend-dot {
@@ -365,11 +365,11 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .legend-dot.before {
-        background: var(--color-earnings-before, #4cc9f0);
+        background: var(--color-earnings-before);
       }
 
       .legend-dot.after {
-        background: var(--color-earnings-after, #7b2cbf);
+        background: var(--color-earnings-after);
       }
 
       /* Page Turn Animation */
@@ -403,11 +403,11 @@ export class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-list::-webkit-scrollbar-track {
-        background: transparent;
+        background: var(--scrollbar-track);
       }
 
       .earnings-list::-webkit-scrollbar-thumb {
-        background: var(--calendar-border, rgba(255, 255, 255, 0.1));
+        background: var(--scrollbar-thumb);
         border-radius: 2px;
       }
     `;

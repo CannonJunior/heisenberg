@@ -180,7 +180,6 @@ class StockService:
 
             # Get earnings estimates
             earnings_est = ticker.earnings_estimate
-            revenue_est = ticker.revenue_estimate
 
             current_quarter = None
             next_quarter = None
@@ -188,58 +187,57 @@ class StockService:
             next_year = None
 
             if earnings_est is not None and not earnings_est.empty:
-                for col in earnings_est.columns:
-                    col_lower = str(col).lower()
+                # yfinance uses period index: '0q' (current qtr), '+1q' (next qtr), '0y' (current year), '+1y' (next year)
+                for period in earnings_est.index:
+                    period_str = str(period)
+                    row = earnings_est.loc[period]
+
                     est = AnalystEstimate(
-                        period=str(col),
-                        eps_estimate=earnings_est.loc['avg', col] if 'avg' in earnings_est.index else None,
-                        eps_low=earnings_est.loc['low', col] if 'low' in earnings_est.index else None,
-                        eps_high=earnings_est.loc['high', col] if 'high' in earnings_est.index else None,
-                        num_analysts=int(earnings_est.loc['numberOfAnalysts', col]) if 'numberOfAnalysts' in earnings_est.index else None
+                        period=period_str,
+                        eps_estimate=float(row['avg']) if pd.notna(row.get('avg')) else None,
+                        eps_low=float(row['low']) if pd.notna(row.get('low')) else None,
+                        eps_high=float(row['high']) if pd.notna(row.get('high')) else None,
+                        num_analysts=int(row['numberOfAnalysts']) if pd.notna(row.get('numberOfAnalysts')) else None,
+                        growth=float(row['growth']) if pd.notna(row.get('growth')) else None
                     )
 
-                    if 'current' in col_lower and 'qtr' in col_lower:
+                    if period_str == '0q':
                         current_quarter = est
-                    elif 'next' in col_lower and 'qtr' in col_lower:
+                    elif period_str == '+1q':
                         next_quarter = est
-                    elif 'current' in col_lower and 'year' in col_lower:
+                    elif period_str == '0y':
                         current_year = est
-                    elif 'next' in col_lower and 'year' in col_lower:
+                    elif period_str == '+1y':
                         next_year = est
 
-            # Get analyst ratings
+            # Get analyst ratings - yfinance now uses a different format
             recommendations = ticker.recommendations
             rating = None
 
             if recommendations is not None and not recommendations.empty:
-                # Get latest recommendations summary
-                recent = recommendations.tail(30)
-                if not recent.empty:
-                    # Count recommendation types
-                    rec_counts = recent['To Grade'].value_counts() if 'To Grade' in recent.columns else {}
+                # New yfinance format has columns: period, strongBuy, buy, hold, sell, strongSell
+                # Get the most recent row (period = '0m' for current month)
+                latest = recommendations.iloc[0] if len(recommendations) > 0 else None
 
-                    strong_buy = sum(1 for r in rec_counts.index if 'strong buy' in str(r).lower())
-                    buy = sum(1 for r in rec_counts.index if 'buy' in str(r).lower() and 'strong' not in str(r).lower())
-                    hold = sum(1 for r in rec_counts.index if 'hold' in str(r).lower() or 'neutral' in str(r).lower())
-                    sell = sum(1 for r in rec_counts.index if 'sell' in str(r).lower() and 'strong' not in str(r).lower())
-                    strong_sell = sum(1 for r in rec_counts.index if 'strong sell' in str(r).lower())
+                if latest is not None:
+                    strong_buy = int(latest.get('strongBuy', 0)) if pd.notna(latest.get('strongBuy')) else 0
+                    buy = int(latest.get('buy', 0)) if pd.notna(latest.get('buy')) else 0
+                    hold = int(latest.get('hold', 0)) if pd.notna(latest.get('hold')) else 0
+                    sell = int(latest.get('sell', 0)) if pd.notna(latest.get('sell')) else 0
+                    strong_sell = int(latest.get('strongSell', 0)) if pd.notna(latest.get('strongSell')) else 0
 
-                    # Determine overall recommendation
                     total = strong_buy + buy + hold + sell + strong_sell
-                    if total > 0:
-                        score = (strong_buy * 5 + buy * 4 + hold * 3 + sell * 2 + strong_sell * 1) / total
-                        if score >= 4.5:
-                            rec = "Strong Buy"
-                        elif score >= 3.5:
-                            rec = "Buy"
-                        elif score >= 2.5:
-                            rec = "Hold"
-                        elif score >= 1.5:
-                            rec = "Sell"
-                        else:
-                            rec = "Strong Sell"
-                    else:
-                        rec = info.get('recommendationKey', 'N/A')
+
+                    # Use recommendationKey from info for the recommendation text
+                    rec_key = info.get('recommendationKey', 'hold')
+                    rec_map = {
+                        'strong_buy': 'Strong Buy',
+                        'buy': 'Buy',
+                        'hold': 'Hold',
+                        'sell': 'Sell',
+                        'strong_sell': 'Strong Sell'
+                    }
+                    rec = rec_map.get(rec_key, rec_key.replace('_', ' ').title() if rec_key else 'N/A')
 
                     rating = AnalystRating(
                         symbol=symbol.upper(),
@@ -247,18 +245,29 @@ class StockService:
                         target_price=info.get('targetMeanPrice'),
                         target_low=info.get('targetLowPrice'),
                         target_high=info.get('targetHighPrice'),
-                        num_analysts=info.get('numberOfAnalystOpinions'),
+                        num_analysts=total if total > 0 else info.get('numberOfAnalystOpinions'),
                         strong_buy=strong_buy,
                         buy=buy,
                         hold=hold,
                         sell=sell,
                         strong_sell=strong_sell
                     )
-            else:
-                # Fallback to info data
+
+            if rating is None:
+                # Fallback to info data only
+                rec_key = info.get('recommendationKey', 'N/A')
+                rec_map = {
+                    'strong_buy': 'Strong Buy',
+                    'buy': 'Buy',
+                    'hold': 'Hold',
+                    'sell': 'Sell',
+                    'strong_sell': 'Strong Sell'
+                }
+                rec = rec_map.get(rec_key, rec_key.replace('_', ' ').title() if rec_key else 'N/A')
+
                 rating = AnalystRating(
                     symbol=symbol.upper(),
-                    recommendation=info.get('recommendationKey', 'N/A'),
+                    recommendation=rec,
                     target_price=info.get('targetMeanPrice'),
                     target_low=info.get('targetLowPrice'),
                     target_high=info.get('targetHighPrice'),
@@ -275,6 +284,8 @@ class StockService:
             )
         except Exception as e:
             print(f"Error fetching analyst estimates for {symbol}: {e}")
+            import traceback
+            traceback.print_exc()
             return AnalystEstimates(symbol=symbol.upper())
 
     def get_stock_details(self, symbol: str) -> Optional[StockDetails]:

@@ -3,6 +3,9 @@
  * Uncertainty Prediction Platform
  */
 
+// Import theme system
+import { theme } from './styles/theme.js';
+
 // Import components
 import { EarningsCalendar } from './components/earnings-calendar.js';
 import { SettingsPanel } from './components/settings-panel.js';
@@ -10,6 +13,10 @@ import { StockDetailsModal } from './components/stock-details-modal.js';
 
 // Import API client
 import { earningsApi } from './api/client.js';
+
+// Load and apply saved theme (or defaults)
+theme.load();
+theme.apply();
 
 // Register Web Components (they auto-register, but this ensures proper ordering)
 if (!customElements.get('earnings-calendar')) {
@@ -62,6 +69,11 @@ async function initApp() {
   earningsData = await loadEarningsData();
   console.log(`Loaded ${earningsData.length} earnings entries from API`);
 
+  // Pass earnings data to stock modal for navigation
+  if (stockModal) {
+    stockModal.setEarnings(earningsData);
+  }
+
   // Initialize earnings calendar with data
   if (earningsCalendar) {
     earningsCalendar.setEarnings(earningsData);
@@ -86,6 +98,17 @@ async function initApp() {
         stockModal.open(e.detail.symbol, e.detail.name);
       }
     });
+
+    // Listen for stock navigation events from modal - update calendar selection
+    if (stockModal) {
+      stockModal.addEventListener('stock-navigated', (e) => {
+        console.log('Stock navigated:', e.detail);
+        // Jump calendar to the new date if it changed
+        if (e.detail && e.detail.date) {
+          earningsCalendar.jumpToDate(e.detail.date);
+        }
+      });
+    }
   }
 
   // Configure settings panel

@@ -1,6 +1,6 @@
 /**
  * Modular Settings Panel Component
- * A reusable settings panel with source code browser
+ * A reusable settings panel with source code browser and theme customization
  *
  * Usage:
  *   import { SettingsPanel, createSettingsPanel } from './settings-panel.js';
@@ -19,6 +19,8 @@
  *   });
  *   document.body.appendChild(panel);
  */
+
+import { theme, defaultColors } from '../styles/theme.js';
 
 export class SettingsPanel extends HTMLElement {
   static get observedAttributes() {
@@ -41,12 +43,58 @@ export class SettingsPanel extends HTMLElement {
       sourceTreeUrl: '/data/source-tree.json',
       sections: [
         { id: 'general', name: 'General', icon: '&#9881;' },
+        { id: 'theme', name: 'Theme', icon: '&#127912;' },
         { id: 'source', name: 'Source Code', icon: '&#128193;' },
         { id: 'about', name: 'About', icon: '&#9432;' }
       ],
       settings: [],
       onSettingChange: null
     };
+
+    // Color groups for theme editor
+    this.colorGroups = [
+      {
+        name: 'Primary Colors',
+        colors: [
+          { key: 'colorPrimary', label: 'Primary' },
+          { key: 'colorPrimaryDark', label: 'Primary Dark' },
+          { key: 'colorPrimaryLight', label: 'Primary Light' },
+          { key: 'colorSecondary', label: 'Secondary' },
+        ]
+      },
+      {
+        name: 'Semantic Colors',
+        colors: [
+          { key: 'colorSuccess', label: 'Success / Bullish' },
+          { key: 'colorWarning', label: 'Warning / Hold' },
+          { key: 'colorDanger', label: 'Danger / Bearish' },
+          { key: 'colorInfo', label: 'Info' },
+        ]
+      },
+      {
+        name: 'Background Colors',
+        colors: [
+          { key: 'bgDeep', label: 'Deep Background' },
+          { key: 'bgSurface', label: 'Surface' },
+          { key: 'bgElevated', label: 'Elevated' },
+        ]
+      },
+      {
+        name: 'Text Colors',
+        colors: [
+          { key: 'textPrimary', label: 'Primary Text' },
+          { key: 'textSecondary', label: 'Secondary Text' },
+          { key: 'textMuted', label: 'Muted Text' },
+        ]
+      },
+      {
+        name: 'Calendar Colors',
+        colors: [
+          { key: 'colorEarningsBefore', label: 'Before Market' },
+          { key: 'colorEarningsAfter', label: 'After Hours' },
+        ]
+      }
+    ];
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -445,6 +493,149 @@ export class SettingsPanel extends HTMLElement {
         color: var(--settings-text-muted, #606070);
       }
 
+      /* Theme / Color Settings */
+      .color-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .color-group-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--settings-text-muted, #606070);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.75rem;
+      }
+
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .color-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 0.75rem;
+        background: var(--settings-bg-elevated, #252542);
+        border-radius: 0.5rem;
+        transition: background 0.15s ease;
+      }
+
+      .color-item:hover {
+        background: var(--settings-bg-surface, #1a1a2e);
+      }
+
+      .color-preview {
+        width: 32px;
+        height: 32px;
+        border-radius: 0.375rem;
+        border: 2px solid var(--settings-border, rgba(255,255,255,0.1));
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .color-preview:hover {
+        border-color: var(--settings-accent, #4cc9f0);
+      }
+
+      .color-preview input[type="color"] {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        width: calc(100% + 20px);
+        height: calc(100% + 20px);
+        border: none;
+        cursor: pointer;
+        opacity: 0;
+      }
+
+      .color-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .color-label {
+        font-size: 0.8125rem;
+        color: var(--settings-text-primary, #fff);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .color-value {
+        font-size: 0.6875rem;
+        font-family: monospace;
+        color: var(--settings-text-muted, #606070);
+        text-transform: uppercase;
+      }
+
+      .theme-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--settings-border, rgba(255,255,255,0.1));
+        flex-wrap: wrap;
+      }
+
+      .theme-btn {
+        padding: 0.625rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: 1px solid var(--settings-border, rgba(255,255,255,0.1));
+      }
+
+      .theme-btn.primary {
+        background: var(--settings-accent, #4cc9f0);
+        color: var(--settings-bg-surface, #1a1a2e);
+        border-color: var(--settings-accent, #4cc9f0);
+      }
+
+      .theme-btn.primary:hover {
+        filter: brightness(1.1);
+      }
+
+      .theme-btn.secondary {
+        background: transparent;
+        color: var(--settings-text-secondary, #a0a0b0);
+      }
+
+      .theme-btn.secondary:hover {
+        background: var(--settings-bg-elevated, #252542);
+        color: var(--settings-text-primary, #fff);
+      }
+
+      .theme-btn.danger {
+        background: transparent;
+        color: var(--settings-text-secondary, #a0a0b0);
+      }
+
+      .theme-btn.danger:hover {
+        background: rgba(239, 71, 111, 0.2);
+        color: #ef476f;
+        border-color: #ef476f;
+      }
+
+      .theme-status {
+        font-size: 0.75rem;
+        color: var(--settings-accent, #4cc9f0);
+        margin-left: auto;
+        align-self: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .theme-status.show {
+        opacity: 1;
+      }
+
       @media (max-width: 768px) {
         .panel {
           width: 95%;
@@ -493,6 +684,18 @@ export class SettingsPanel extends HTMLElement {
               <h3 class="section-title">General Settings</h3>
               <p class="section-desc">Configure application preferences</p>
               ${this.renderSettings(settings)}
+            </div>
+
+            <div class="section" id="section-theme">
+              <h3 class="section-title">Theme Colors</h3>
+              <p class="section-desc">Customize the application color scheme</p>
+              ${this.renderColorSettings()}
+              <div class="theme-actions">
+                <button class="theme-btn primary" id="save-theme-btn">Save Theme</button>
+                <button class="theme-btn secondary" id="export-theme-btn">Export</button>
+                <button class="theme-btn danger" id="reset-theme-btn">Reset to Defaults</button>
+                <span class="theme-status" id="theme-status"></span>
+              </div>
             </div>
 
             <div class="section" id="section-source">
@@ -557,6 +760,33 @@ export class SettingsPanel extends HTMLElement {
     }).join('');
   }
 
+  renderColorSettings() {
+    return this.colorGroups.map(group => `
+      <div class="color-group">
+        <div class="color-group-title">${group.name}</div>
+        <div class="color-grid">
+          ${group.colors.map(color => {
+            const currentValue = theme.get(color.key) || defaultColors[color.key] || '#000000';
+            return `
+              <div class="color-item">
+                <div class="color-preview" style="background-color: ${currentValue}">
+                  <input type="color"
+                    id="color-${color.key}"
+                    data-color-key="${color.key}"
+                    value="${currentValue}">
+                </div>
+                <div class="color-info">
+                  <div class="color-label">${color.label}</div>
+                  <div class="color-value" id="color-value-${color.key}">${currentValue}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
   setupEventListeners() {
     // Close button
     this.shadowRoot.getElementById('close-btn')?.addEventListener('click', () => {
@@ -601,6 +831,77 @@ export class SettingsPanel extends HTMLElement {
         }
       });
     });
+
+    // Color input changes
+    this.shadowRoot.querySelectorAll('input[type="color"]').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const key = e.target.dataset.colorKey;
+        const value = e.target.value;
+
+        // Update preview
+        const preview = e.target.closest('.color-preview');
+        if (preview) {
+          preview.style.backgroundColor = value;
+        }
+
+        // Update value display
+        const valueDisplay = this.shadowRoot.getElementById(`color-value-${key}`);
+        if (valueDisplay) {
+          valueDisplay.textContent = value;
+        }
+
+        // Apply color immediately
+        theme.set(key, value);
+        theme.apply();
+      });
+    });
+
+    // Save theme button
+    this.shadowRoot.getElementById('save-theme-btn')?.addEventListener('click', () => {
+      theme.save();
+      this.showThemeStatus('Theme saved');
+    });
+
+    // Export theme button
+    this.shadowRoot.getElementById('export-theme-btn')?.addEventListener('click', () => {
+      const colors = theme.getColors();
+      const json = JSON.stringify(colors, null, 2);
+
+      // Create downloadable file
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'heisenberg-theme.json';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      this.showThemeStatus('Theme exported');
+    });
+
+    // Reset theme button
+    this.shadowRoot.getElementById('reset-theme-btn')?.addEventListener('click', () => {
+      if (confirm('Reset all colors to defaults?')) {
+        theme.reset();
+        theme.apply();
+        // Re-render to update color inputs
+        this.render();
+        this.setupEventListeners();
+        this.switchSection('theme');
+        this.showThemeStatus('Theme reset to defaults');
+      }
+    });
+  }
+
+  showThemeStatus(message) {
+    const status = this.shadowRoot.getElementById('theme-status');
+    if (status) {
+      status.textContent = message;
+      status.classList.add('show');
+      setTimeout(() => {
+        status.classList.remove('show');
+      }, 2000);
+    }
   }
 
   disconnectedCallback() {

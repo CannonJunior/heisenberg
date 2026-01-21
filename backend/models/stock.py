@@ -85,6 +85,7 @@ class AnalystEstimate(BaseModel):
     eps_low: Optional[float] = None
     eps_high: Optional[float] = None
     num_analysts: Optional[int] = None
+    growth: Optional[float] = Field(None, description="Expected YoY growth rate")
     revenue_estimate: Optional[int] = None
     revenue_low: Optional[int] = None
     revenue_high: Optional[int] = None

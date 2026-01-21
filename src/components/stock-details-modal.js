@@ -1,6 +1,6 @@
 /**
- * Stock Details Modal Component
- * Displays comprehensive stock information when an earnings item is clicked
+ * Stock Details Panel Component
+ * Draggable, resizable floating window for stock information
  */
 
 export class StockDetailsModal extends HTMLElement {
@@ -11,6 +11,22 @@ export class StockDetailsModal extends HTMLElement {
     this.stockData = null;
     this.loading = false;
     this.error = null;
+
+    // Navigation state
+    this.allEarnings = [];      // All earnings data sorted by date and timing
+    this.currentIndex = 0;       // Current position in allEarnings
+    this.isNavigating = false;   // Prevent rapid navigation
+
+    // Drag state
+    this.isDragging = false;
+    this.dragOffset = { x: 0, y: 0 };
+
+    // Resize state
+    this.isResizing = false;
+    this.resizeEdge = null;
+    this.initialSize = { width: 0, height: 0 };
+    this.initialPos = { x: 0, y: 0 };
+    this.minSize = { width: 400, height: 300 };
   }
 
   connectedCallback() {
@@ -23,78 +39,97 @@ export class StockDetailsModal extends HTMLElement {
       :host {
         display: none;
         position: fixed;
-        inset: 0;
         z-index: 1000;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 900px;
+        height: 700px;
+        min-width: 400px;
+        min-height: 300px;
       }
 
       :host(.open) {
         display: block;
       }
 
-      .overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.8);
-        backdrop-filter: blur(8px);
-      }
-
-      .modal {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 95%;
-        max-width: 1100px;
-        height: 90vh;
-        max-height: 800px;
-        background: var(--modal-bg, #1a1a2e);
-        border-radius: 1.5rem;
-        border: 1px solid var(--modal-border, rgba(255, 255, 255, 0.1));
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      .panel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--panel-bg);
+        border-radius: 1rem;
+        border: 1px solid var(--panel-border);
+        box-shadow: 0 8px 32px var(--shadow-color), 0 0 0 1px var(--glass-highlight);
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        font-family: system-ui, -apple-system, sans-serif;
+        font-family: var(--font-family);
       }
 
-      /* Header */
-      .modal-header {
+      /* Resize handles */
+      .resize-handle {
+        position: absolute;
+        z-index: 10;
+      }
+
+      .resize-handle.top { top: -4px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+      .resize-handle.bottom { bottom: -4px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+      .resize-handle.left { left: -4px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+      .resize-handle.right { right: -4px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+      .resize-handle.top-left { top: -4px; left: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
+      .resize-handle.top-right { top: -4px; right: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+      .resize-handle.bottom-left { bottom: -4px; left: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+      .resize-handle.bottom-right { bottom: -4px; right: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
+
+      /* Header - drag handle */
+      .panel-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1.25rem 1.5rem;
-        background: var(--modal-header-bg, #252542);
-        border-bottom: 1px solid var(--modal-border, rgba(255, 255, 255, 0.1));
+        padding: 0.875rem 1rem;
+        background: var(--panel-header-bg);
+        border-bottom: 1px solid var(--panel-border);
+        cursor: grab;
+        user-select: none;
+      }
+
+      .panel-header:active {
+        cursor: grabbing;
       }
 
       .stock-title {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 0.75rem;
       }
 
       .stock-symbol {
-        font-size: 1.5rem;
+        font-size: 1.25rem;
         font-weight: 700;
-        color: var(--accent, #4cc9f0);
-        font-family: monospace;
+        color: var(--color-primary);
+        font-family: var(--font-mono);
       }
 
       .stock-name {
-        font-size: 1rem;
-        color: var(--text-secondary, #a0a0b0);
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .stock-price-info {
         display: flex;
         align-items: baseline;
-        gap: 0.75rem;
+        gap: 0.5rem;
       }
 
       .stock-price {
-        font-size: 1.75rem;
+        font-size: 1.25rem;
         font-weight: 600;
-        color: var(--text-primary, #fff);
+        color: var(--text-primary);
       }
 
       .stock-change {
@@ -105,73 +140,113 @@ export class StockDetailsModal extends HTMLElement {
       }
 
       .stock-change.positive {
-        color: #06d6a0;
-        background: rgba(6, 214, 160, 0.15);
+        color: var(--color-bullish);
+        background: color-mix(in srgb, var(--color-bullish) 15%, transparent);
       }
 
       .stock-change.negative {
-        color: #ef476f;
-        background: rgba(239, 71, 111, 0.15);
+        color: var(--color-bearish);
+        background: color-mix(in srgb, var(--color-bearish) 15%, transparent);
       }
 
       .close-btn {
-        width: 36px;
-        height: 36px;
+        width: 28px;
+        height: 28px;
         border: none;
-        border-radius: 0.5rem;
+        border-radius: 0.375rem;
         background: transparent;
-        color: var(--text-muted, #606070);
-        font-size: 1.5rem;
+        color: var(--text-muted);
+        font-size: 1.25rem;
         cursor: pointer;
         transition: all 0.15s ease;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
       }
 
       .close-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: var(--text-primary, #fff);
+        background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+        color: var(--color-danger);
+      }
+
+      /* Navigation hint */
+      .nav-hint {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        padding: 0 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .nav-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+      }
+
+      .nav-arrow {
+        font-size: 0.75rem;
+        opacity: 0.5;
+      }
+
+      .nav-position {
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        color: var(--text-secondary);
+      }
+
+      /* Page turn animation for content */
+      @keyframes stockTransition {
+        0% { opacity: 1; transform: translateY(0); }
+        50% { opacity: 0.3; transform: translateY(-10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      .stock-transition {
+        animation: stockTransition 200ms ease-out;
       }
 
       /* Content */
-      .modal-content {
+      .panel-content {
         flex: 1;
         overflow-y: auto;
-        padding: 1.5rem;
+        padding: 1rem;
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 1.5rem;
+        gap: 1rem;
       }
 
-      @media (max-width: 900px) {
-        .modal-content {
+      @media (max-width: 700px) {
+        .panel-content {
           grid-template-columns: 1fr;
         }
       }
 
       /* Sections */
       .section {
-        background: var(--section-bg, rgba(37, 37, 66, 0.5));
-        border-radius: 1rem;
-        padding: 1.25rem;
-        border: 1px solid var(--modal-border, rgba(255, 255, 255, 0.1));
+        background: var(--panel-section-bg);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        border: 1px solid var(--panel-border);
       }
 
       .section-title {
-        font-size: 0.875rem;
+        font-size: 0.75rem;
         font-weight: 600;
-        color: var(--accent, #4cc9f0);
+        color: var(--color-primary);
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        margin-bottom: 1rem;
+        margin-bottom: 0.75rem;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.375rem;
       }
 
       .section-title-icon {
-        font-size: 1rem;
+        font-size: 0.875rem;
       }
 
       /* Quote Section */
@@ -185,19 +260,19 @@ export class StockDetailsModal extends HTMLElement {
         display: flex;
         justify-content: space-between;
         padding: 0.5rem 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid var(--glass-highlight);
       }
 
       .quote-label {
         font-size: 0.8125rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .quote-value {
         font-size: 0.875rem;
         font-weight: 500;
-        color: var(--text-primary, #fff);
-        font-family: monospace;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
       }
 
       /* Statistics Section */
@@ -213,7 +288,7 @@ export class StockDetailsModal extends HTMLElement {
 
       .stat-group-title {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         margin-bottom: 0.5rem;
         text-transform: uppercase;
       }
@@ -226,21 +301,21 @@ export class StockDetailsModal extends HTMLElement {
       }
 
       .stat-label {
-        color: var(--text-secondary, #a0a0b0);
+        color: var(--text-secondary);
       }
 
       .stat-value {
         font-weight: 500;
-        color: var(--text-primary, #fff);
-        font-family: monospace;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
       }
 
       .stat-value.positive {
-        color: #06d6a0;
+        color: var(--color-bullish);
       }
 
       .stat-value.negative {
-        color: #ef476f;
+        color: var(--color-bearish);
       }
 
       /* Earnings History */
@@ -253,15 +328,15 @@ export class StockDetailsModal extends HTMLElement {
       .earnings-table th {
         text-align: left;
         padding: 0.5rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         font-weight: 500;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid var(--glass-border);
       }
 
       .earnings-table td {
         padding: 0.5rem;
-        color: var(--text-secondary, #a0a0b0);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--glass-highlight);
       }
 
       .earnings-table .surprise {
@@ -269,11 +344,11 @@ export class StockDetailsModal extends HTMLElement {
       }
 
       .earnings-table .beat {
-        color: #06d6a0;
+        color: var(--color-bullish);
       }
 
       .earnings-table .miss {
-        color: #ef476f;
+        color: var(--color-bearish);
       }
 
       /* Analyst Estimates */
@@ -301,7 +376,7 @@ export class StockDetailsModal extends HTMLElement {
       }
 
       .estimate-card {
-        background: rgba(26, 26, 46, 0.5);
+        background: var(--calendar-day-bg);
         border-radius: 0.75rem;
         padding: 1rem;
         text-align: center;
@@ -309,7 +384,7 @@ export class StockDetailsModal extends HTMLElement {
 
       .estimate-period {
         font-size: 0.6875rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         text-transform: uppercase;
         margin-bottom: 0.5rem;
       }
@@ -317,14 +392,32 @@ export class StockDetailsModal extends HTMLElement {
       .estimate-value {
         font-size: 1.25rem;
         font-weight: 600;
-        color: var(--text-primary, #fff);
-        font-family: monospace;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
       }
 
       .estimate-range {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         margin-top: 0.25rem;
+      }
+
+      .estimate-growth {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        margin-top: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+      }
+
+      .estimate-growth.positive {
+        color: var(--color-bullish);
+        background: color-mix(in srgb, var(--color-bullish) 15%, transparent);
+      }
+
+      .estimate-growth.negative {
+        color: var(--color-bearish);
+        background: color-mix(in srgb, var(--color-bearish) 15%, transparent);
       }
 
       /* Rating */
@@ -344,18 +437,18 @@ export class StockDetailsModal extends HTMLElement {
       }
 
       .rating-badge.buy {
-        background: rgba(6, 214, 160, 0.2);
-        color: #06d6a0;
+        background: color-mix(in srgb, var(--color-success) 20%, transparent);
+        color: var(--color-success);
       }
 
       .rating-badge.hold {
-        background: rgba(255, 209, 102, 0.2);
-        color: #ffd166;
+        background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+        color: var(--color-warning);
       }
 
       .rating-badge.sell {
-        background: rgba(239, 71, 111, 0.2);
-        color: #ef476f;
+        background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+        color: var(--color-danger);
       }
 
       .rating-bars {
@@ -374,14 +467,14 @@ export class StockDetailsModal extends HTMLElement {
         padding-bottom: 0.25rem;
         font-size: 0.625rem;
         font-weight: 600;
-        color: #fff;
+        color: var(--text-primary);
       }
 
-      .rating-bar.strong-buy { background: #06d6a0; }
-      .rating-bar.buy { background: #4cc9f0; }
-      .rating-bar.hold { background: #ffd166; }
-      .rating-bar.sell { background: #ff9f1c; }
-      .rating-bar.strong-sell { background: #ef476f; }
+      .rating-bar.strong-buy { background: var(--color-success); }
+      .rating-bar.buy { background: var(--color-primary); }
+      .rating-bar.hold { background: var(--color-warning); }
+      .rating-bar.sell { background: var(--color-warning-dark); }
+      .rating-bar.strong-sell { background: var(--color-danger); }
 
       .target-price {
         text-align: center;
@@ -389,18 +482,18 @@ export class StockDetailsModal extends HTMLElement {
 
       .target-label {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .target-value {
         font-size: 1.25rem;
         font-weight: 600;
-        color: var(--accent, #4cc9f0);
+        color: var(--color-primary);
       }
 
       .target-range {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       /* Loading / Error */
@@ -410,14 +503,14 @@ export class StockDetailsModal extends HTMLElement {
         align-items: center;
         justify-content: center;
         height: 200px;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .loading-spinner {
         width: 40px;
         height: 40px;
-        border: 3px solid rgba(76, 201, 240, 0.2);
-        border-top-color: var(--accent, #4cc9f0);
+        border: 3px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+        border-top-color: var(--color-primary);
         border-radius: 50%;
         animation: spin 1s linear infinite;
         margin-bottom: 1rem;
@@ -433,16 +526,16 @@ export class StockDetailsModal extends HTMLElement {
       }
 
       /* Scrollbar */
-      .modal-content::-webkit-scrollbar {
+      .panel-content::-webkit-scrollbar {
         width: 6px;
       }
 
-      .modal-content::-webkit-scrollbar-track {
-        background: transparent;
+      .panel-content::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
       }
 
-      .modal-content::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.1);
+      .panel-content::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
         border-radius: 3px;
       }
     `;
@@ -451,12 +544,29 @@ export class StockDetailsModal extends HTMLElement {
   render() {
     this.shadowRoot.innerHTML = `
       <style>${this.getStyles()}</style>
-      <div class="overlay" id="overlay"></div>
-      <div class="modal">
-        <div class="modal-header">
+      <div class="panel">
+        <!-- Resize handles -->
+        <div class="resize-handle top" data-edge="top"></div>
+        <div class="resize-handle bottom" data-edge="bottom"></div>
+        <div class="resize-handle left" data-edge="left"></div>
+        <div class="resize-handle right" data-edge="right"></div>
+        <div class="resize-handle top-left" data-edge="top-left"></div>
+        <div class="resize-handle top-right" data-edge="top-right"></div>
+        <div class="resize-handle bottom-left" data-edge="bottom-left"></div>
+        <div class="resize-handle bottom-right" data-edge="bottom-right"></div>
+
+        <div class="panel-header" id="panel-header">
           <div class="stock-title">
             <span class="stock-symbol" id="symbol">--</span>
             <span class="stock-name" id="name">Loading...</span>
+          </div>
+          <div class="nav-hint">
+            <span class="nav-indicator">
+              <span class="nav-arrow">&#9650;</span>
+              <span class="nav-arrow">&#9660;</span>
+            </span>
+            <span>scroll</span>
+            <span class="nav-position" id="nav-position"></span>
           </div>
           <div class="stock-price-info">
             <span class="stock-price" id="price">--</span>
@@ -464,7 +574,7 @@ export class StockDetailsModal extends HTMLElement {
           </div>
           <button class="close-btn" id="close-btn">&times;</button>
         </div>
-        <div class="modal-content" id="content">
+        <div class="panel-content" id="content">
           <div class="loading-state">
             <div class="loading-spinner"></div>
             <span>Loading stock data...</span>
@@ -476,21 +586,230 @@ export class StockDetailsModal extends HTMLElement {
 
   setupEventListeners() {
     this.shadowRoot.getElementById('close-btn')?.addEventListener('click', () => this.close());
-    this.shadowRoot.getElementById('overlay')?.addEventListener('click', () => this.close());
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isOpen) this.close();
+      // Arrow key navigation
+      if (this.isOpen && e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.navigateStock(-1);
+      } else if (this.isOpen && e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.navigateStock(1);
+      }
     });
+
+    // Mouse wheel navigation on header
+    const header = this.shadowRoot.getElementById('panel-header');
+    header?.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const direction = Math.sign(e.deltaY);
+      this.navigateStock(direction);
+    }, { passive: false });
+
+    // Drag functionality
+    header?.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.close-btn') || e.target.closest('.nav-hint')) return;
+      this.startDrag(e);
+    });
+
+    // Resize functionality
+    this.shadowRoot.querySelectorAll('.resize-handle').forEach(handle => {
+      handle.addEventListener('mousedown', (e) => {
+        this.startResize(e, handle.dataset.edge);
+      });
+    });
+
+    // Global mouse events for drag and resize
+    document.addEventListener('mousemove', (e) => this.onMouseMove(e));
+    document.addEventListener('mouseup', () => this.onMouseUp());
+  }
+
+  startDrag(e) {
+    this.isDragging = true;
+    const rect = this.getBoundingClientRect();
+    this.dragOffset = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+    this.style.transition = 'none';
+    document.body.style.userSelect = 'none';
+  }
+
+  startResize(e, edge) {
+    this.isResizing = true;
+    this.resizeEdge = edge;
+    const rect = this.getBoundingClientRect();
+    this.initialSize = { width: rect.width, height: rect.height };
+    this.initialPos = { x: rect.left, y: rect.top };
+    this.resizeStart = { x: e.clientX, y: e.clientY };
+    this.style.transition = 'none';
+    document.body.style.userSelect = 'none';
+  }
+
+  onMouseMove(e) {
+    if (this.isDragging) {
+      const x = e.clientX - this.dragOffset.x;
+      const y = e.clientY - this.dragOffset.y;
+
+      // Keep within viewport
+      const maxX = window.innerWidth - this.offsetWidth;
+      const maxY = window.innerHeight - this.offsetHeight;
+
+      this.style.left = `${Math.max(0, Math.min(x, maxX))}px`;
+      this.style.top = `${Math.max(0, Math.min(y, maxY))}px`;
+      this.style.transform = 'none';
+    }
+
+    if (this.isResizing) {
+      const dx = e.clientX - this.resizeStart.x;
+      const dy = e.clientY - this.resizeStart.y;
+      const edge = this.resizeEdge;
+
+      let newWidth = this.initialSize.width;
+      let newHeight = this.initialSize.height;
+      let newLeft = this.initialPos.x;
+      let newTop = this.initialPos.y;
+
+      // Handle horizontal resize
+      if (edge.includes('right')) {
+        newWidth = Math.max(this.minSize.width, this.initialSize.width + dx);
+      } else if (edge.includes('left')) {
+        newWidth = Math.max(this.minSize.width, this.initialSize.width - dx);
+        if (newWidth > this.minSize.width) {
+          newLeft = this.initialPos.x + dx;
+        }
+      }
+
+      // Handle vertical resize
+      if (edge.includes('bottom')) {
+        newHeight = Math.max(this.minSize.height, this.initialSize.height + dy);
+      } else if (edge.includes('top')) {
+        newHeight = Math.max(this.minSize.height, this.initialSize.height - dy);
+        if (newHeight > this.minSize.height) {
+          newTop = this.initialPos.y + dy;
+        }
+      }
+
+      this.style.width = `${newWidth}px`;
+      this.style.height = `${newHeight}px`;
+      this.style.left = `${newLeft}px`;
+      this.style.top = `${newTop}px`;
+      this.style.transform = 'none';
+    }
+  }
+
+  onMouseUp() {
+    this.isDragging = false;
+    this.isResizing = false;
+    this.resizeEdge = null;
+    document.body.style.userSelect = '';
   }
 
   async open(symbol, name) {
     this.isOpen = true;
     this.classList.add('open');
-    document.body.style.overflow = 'hidden';
 
+    // Find the current stock index in allEarnings
+    const index = this.allEarnings.findIndex(e => e.symbol === symbol);
+    if (index >= 0) {
+      this.currentIndex = index;
+    }
+
+    // Load the stock data
+    await this.loadStock(symbol, name);
+  }
+
+  close() {
+    this.isOpen = false;
+    this.classList.remove('open');
+    this.stockData = null;
+    // Reset position for next open
+    this.style.left = '50%';
+    this.style.top = '60px';
+    this.style.transform = 'translateX(-50%)';
+    this.style.width = '900px';
+    this.style.height = '700px';
+  }
+
+  /**
+   * Set all earnings data for navigation
+   * @param {Array} earnings - Array of earnings objects sorted by date
+   */
+  setEarnings(earnings) {
+    // Sort by date, then by timing (bmo before amc), then by symbol
+    this.allEarnings = [...earnings].sort((a, b) => {
+      const dateCompare = a.date.localeCompare(b.date);
+      if (dateCompare !== 0) return dateCompare;
+      // bmo comes before amc
+      if (a.timing === 'bmo' && b.timing === 'amc') return -1;
+      if (a.timing === 'amc' && b.timing === 'bmo') return 1;
+      return a.symbol.localeCompare(b.symbol);
+    });
+  }
+
+  /**
+   * Navigate to previous or next stock
+   * @param {number} direction - -1 for previous, 1 for next
+   */
+  navigateStock(direction) {
+    if (this.isNavigating || this.allEarnings.length === 0) return;
+
+    const newIndex = this.currentIndex + direction;
+
+    // Check bounds
+    if (newIndex < 0 || newIndex >= this.allEarnings.length) {
+      return; // At the beginning or end of all earnings
+    }
+
+    this.isNavigating = true;
+    this.currentIndex = newIndex;
+
+    const earning = this.allEarnings[this.currentIndex];
+
+    // Trigger transition animation
+    const content = this.shadowRoot.getElementById('content');
+    content?.classList.add('stock-transition');
+
+    // Load the new stock
+    this.loadStock(earning.symbol, earning.name);
+
+    // Dispatch event so calendar can update selection
+    this.dispatchEvent(new CustomEvent('stock-navigated', {
+      detail: earning,
+      bubbles: true
+    }));
+
+    setTimeout(() => {
+      content?.classList.remove('stock-transition');
+      this.isNavigating = false;
+    }, 200);
+  }
+
+  /**
+   * Update the position indicator
+   */
+  updatePositionIndicator() {
+    const posEl = this.shadowRoot.getElementById('nav-position');
+    if (!posEl || this.allEarnings.length === 0) return;
+
+    const current = this.allEarnings[this.currentIndex];
+    const dayEarnings = this.allEarnings.filter(e => e.date === current.date);
+    const dayIndex = dayEarnings.findIndex(e => e.symbol === current.symbol) + 1;
+
+    posEl.textContent = `${dayIndex}/${dayEarnings.length} on ${current.date}`;
+  }
+
+  /**
+   * Load stock data without changing open state
+   */
+  async loadStock(symbol, name) {
     // Update header
     this.shadowRoot.getElementById('symbol').textContent = symbol;
     this.shadowRoot.getElementById('name').textContent = name;
+
+    // Update position indicator
+    this.updatePositionIndicator();
 
     // Show loading
     this.showLoading();
@@ -506,13 +825,6 @@ export class StockDetailsModal extends HTMLElement {
       console.error('Error fetching stock data:', error);
       this.showError(error.message);
     }
-  }
-
-  close() {
-    this.isOpen = false;
-    this.classList.remove('open');
-    document.body.style.overflow = '';
-    this.stockData = null;
   }
 
   showLoading() {
@@ -802,12 +1114,18 @@ export class StockDetailsModal extends HTMLElement {
       `;
     }
 
+    const growth = estimate.growth;
+    const growthDisplay = growth != null
+      ? `<div class="estimate-growth ${growth >= 0 ? 'positive' : 'negative'}">${growth >= 0 ? '+' : ''}${(growth * 100).toFixed(1)}% YoY</div>`
+      : '';
+
     return `
       <div class="estimate-card">
         <div class="estimate-period">${period}</div>
         <div class="estimate-value">$${estimate.eps_estimate?.toFixed(2) || '--'}</div>
         <div class="estimate-range">${estimate.eps_low?.toFixed(2) || '--'} - ${estimate.eps_high?.toFixed(2) || '--'}</div>
         <div class="estimate-range">${estimate.num_analysts || '--'} analysts</div>
+        ${growthDisplay}
       </div>
     `;
   }

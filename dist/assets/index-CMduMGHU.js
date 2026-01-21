@@ -35,6 +35,308 @@
     fetch(link.href, fetchOpts);
   }
 })();
+const defaultColors = {
+  // -------------------------------------------------------------------------
+  // Primary Palette
+  // -------------------------------------------------------------------------
+  colorPrimary: "#4cc9f0",
+  colorPrimaryDark: "#3db8df",
+  colorPrimaryLight: "#72d4f5",
+  colorSecondary: "#7b2cbf",
+  colorSecondaryDark: "#5a1f8a",
+  colorSecondaryLight: "#9b4ddf",
+  // -------------------------------------------------------------------------
+  // Semantic Colors
+  // -------------------------------------------------------------------------
+  colorSuccess: "#06d6a0",
+  colorSuccessDark: "#05b586",
+  colorSuccessLight: "#2fe3b5",
+  colorWarning: "#ffd166",
+  colorWarningDark: "#f0b830",
+  colorWarningLight: "#ffe099",
+  colorDanger: "#ef476f",
+  colorDangerDark: "#d62550",
+  colorDangerLight: "#f47290",
+  colorInfo: "#118ab2",
+  colorInfoDark: "#0d6d8c",
+  colorInfoLight: "#1ba8d8",
+  // -------------------------------------------------------------------------
+  // Market Indicators
+  // -------------------------------------------------------------------------
+  colorBullish: "#06d6a0",
+  colorBearish: "#ef476f",
+  colorNeutral: "#a0a0b0",
+  // -------------------------------------------------------------------------
+  // Background Colors
+  // -------------------------------------------------------------------------
+  bgDeep: "#0d0d14",
+  bgSurface: "#1a1a2e",
+  bgElevated: "#252542",
+  bgOverlay: "rgba(13, 13, 20, 0.9)",
+  // -------------------------------------------------------------------------
+  // Glassmorphism
+  // -------------------------------------------------------------------------
+  glassBg: "rgba(26, 26, 46, 0.7)",
+  glassBorder: "rgba(255, 255, 255, 0.1)",
+  glassHighlight: "rgba(255, 255, 255, 0.05)",
+  // -------------------------------------------------------------------------
+  // Text Colors
+  // -------------------------------------------------------------------------
+  textPrimary: "#ffffff",
+  textSecondary: "#a0a0b0",
+  textMuted: "#606070",
+  // -------------------------------------------------------------------------
+  // Calendar Component
+  // -------------------------------------------------------------------------
+  colorEarningsBefore: "#4cc9f0",
+  colorEarningsAfter: "#7b2cbf",
+  calendarBg: "rgba(37, 37, 66, 0.5)",
+  calendarDayBg: "rgba(26, 26, 46, 0.5)",
+  calendarDayHover: "rgba(76, 201, 240, 0.1)",
+  calendarItemBg: "rgba(26, 26, 46, 0.6)",
+  calendarItemHover: "rgba(76, 201, 240, 0.1)",
+  calendarHeaderBg: "rgba(37, 37, 66, 0.8)",
+  calendarBtnBg: "rgba(37, 37, 66, 0.8)",
+  calendarBtnHover: "rgba(76, 201, 240, 0.2)",
+  // -------------------------------------------------------------------------
+  // Stock Panel Component
+  // -------------------------------------------------------------------------
+  panelBg: "#1a1a2e",
+  panelHeaderBg: "#252542",
+  panelBorder: "rgba(255, 255, 255, 0.15)",
+  panelSectionBg: "rgba(37, 37, 66, 0.5)",
+  // -------------------------------------------------------------------------
+  // Shadows (using rgba for depth)
+  // -------------------------------------------------------------------------
+  shadowColor: "rgba(0, 0, 0, 0.5)",
+  shadowColorLight: "rgba(0, 0, 0, 0.3)",
+  shadowColorHeavy: "rgba(0, 0, 0, 0.6)",
+  // -------------------------------------------------------------------------
+  // Scrollbar
+  // -------------------------------------------------------------------------
+  scrollbarThumb: "rgba(255, 255, 255, 0.1)",
+  scrollbarTrack: "transparent"
+};
+const cssVariableMap = {
+  // Primary Palette
+  colorPrimary: "--color-primary",
+  colorPrimaryDark: "--color-primary-dark",
+  colorPrimaryLight: "--color-primary-light",
+  colorSecondary: "--color-secondary",
+  colorSecondaryDark: "--color-secondary-dark",
+  colorSecondaryLight: "--color-secondary-light",
+  // Semantic
+  colorSuccess: "--color-success",
+  colorSuccessDark: "--color-success-dark",
+  colorSuccessLight: "--color-success-light",
+  colorWarning: "--color-warning",
+  colorWarningDark: "--color-warning-dark",
+  colorWarningLight: "--color-warning-light",
+  colorDanger: "--color-danger",
+  colorDangerDark: "--color-danger-dark",
+  colorDangerLight: "--color-danger-light",
+  colorInfo: "--color-info",
+  colorInfoDark: "--color-info-dark",
+  colorInfoLight: "--color-info-light",
+  // Market
+  colorBullish: "--color-bullish",
+  colorBearish: "--color-bearish",
+  colorNeutral: "--color-neutral",
+  // Backgrounds
+  bgDeep: "--bg-deep",
+  bgSurface: "--bg-surface",
+  bgElevated: "--bg-elevated",
+  bgOverlay: "--bg-overlay",
+  // Glass
+  glassBg: "--glass-bg",
+  glassBorder: "--glass-border",
+  glassHighlight: "--glass-highlight",
+  // Text
+  textPrimary: "--text-primary",
+  textSecondary: "--text-secondary",
+  textMuted: "--text-muted",
+  // Calendar
+  colorEarningsBefore: "--color-earnings-before",
+  colorEarningsAfter: "--color-earnings-after",
+  calendarBg: "--calendar-bg",
+  calendarDayBg: "--calendar-day-bg",
+  calendarDayHover: "--calendar-day-hover",
+  calendarItemBg: "--calendar-item-bg",
+  calendarItemHover: "--calendar-item-hover",
+  calendarHeaderBg: "--calendar-header-bg",
+  calendarBtnBg: "--calendar-btn-bg",
+  calendarBtnHover: "--calendar-btn-hover",
+  // Panel
+  panelBg: "--panel-bg",
+  panelHeaderBg: "--panel-header-bg",
+  panelBorder: "--panel-border",
+  panelSectionBg: "--panel-section-bg",
+  // Shadows
+  shadowColor: "--shadow-color",
+  shadowColorLight: "--shadow-color-light",
+  shadowColorHeavy: "--shadow-color-heavy",
+  // Scrollbar
+  scrollbarThumb: "--scrollbar-thumb",
+  scrollbarTrack: "--scrollbar-track"
+};
+class Theme {
+  constructor() {
+    this.colors = { ...defaultColors };
+    this.storageKey = "heisenberg-theme";
+  }
+  /**
+   * Get all color definitions
+   * @returns {object} Current color values
+   */
+  getColors() {
+    return { ...this.colors };
+  }
+  /**
+   * Get default colors
+   * @returns {object} Default color values
+   */
+  getDefaults() {
+    return { ...defaultColors };
+  }
+  /**
+   * Get a single color value
+   * @param {string} key - Color key (e.g., 'colorPrimary')
+   * @returns {string} Color value
+   */
+  get(key) {
+    return this.colors[key];
+  }
+  /**
+   * Set a single color value
+   * @param {string} key - Color key
+   * @param {string} value - CSS color value
+   */
+  set(key, value) {
+    if (key in this.colors) {
+      this.colors[key] = value;
+      this._applyVariable(key, value);
+    }
+  }
+  /**
+   * Set multiple colors at once
+   * @param {object} colors - Object with color key-value pairs
+   */
+  setMultiple(colors) {
+    Object.entries(colors).forEach(([key, value]) => {
+      if (key in this.colors) {
+        this.colors[key] = value;
+      }
+    });
+    this.apply();
+  }
+  /**
+   * Reset all colors to defaults
+   */
+  reset() {
+    this.colors = { ...defaultColors };
+    this.apply();
+  }
+  /**
+   * Apply current colors to document
+   */
+  apply() {
+    const root = document.documentElement;
+    Object.entries(this.colors).forEach(([key, value]) => {
+      const cssVar = cssVariableMap[key];
+      if (cssVar) {
+        root.style.setProperty(cssVar, value);
+      }
+    });
+    window.dispatchEvent(new CustomEvent("theme-changed", { detail: this.colors }));
+  }
+  /**
+   * Apply a single variable to document
+   * @private
+   */
+  _applyVariable(key, value) {
+    const cssVar = cssVariableMap[key];
+    if (cssVar) {
+      document.documentElement.style.setProperty(cssVar, value);
+    }
+  }
+  /**
+   * Save current theme to localStorage
+   */
+  save() {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.colors));
+      return true;
+    } catch (e) {
+      console.warn("Failed to save theme:", e);
+      return false;
+    }
+  }
+  /**
+   * Load theme from localStorage
+   * @returns {boolean} True if theme was loaded
+   */
+  load() {
+    try {
+      const saved = localStorage.getItem(this.storageKey);
+      if (saved) {
+        const colors = JSON.parse(saved);
+        this.colors = { ...defaultColors, ...colors };
+        return true;
+      }
+    } catch (e) {
+      console.warn("Failed to load theme:", e);
+    }
+    return false;
+  }
+  /**
+   * Clear saved theme from localStorage
+   */
+  clearSaved() {
+    try {
+      localStorage.removeItem(this.storageKey);
+    } catch (e) {
+      console.warn("Failed to clear theme:", e);
+    }
+  }
+  /**
+   * Export theme as JSON string
+   * @returns {string} JSON string of colors
+   */
+  export() {
+    return JSON.stringify(this.colors, null, 2);
+  }
+  /**
+   * Import theme from JSON string
+   * @param {string} json - JSON string of colors
+   */
+  import(json) {
+    try {
+      const colors = JSON.parse(json);
+      this.colors = { ...defaultColors, ...colors };
+      this.apply();
+      return true;
+    } catch (e) {
+      console.warn("Failed to import theme:", e);
+      return false;
+    }
+  }
+  /**
+   * Get CSS variable name for a color key
+   * @param {string} key - Color key
+   * @returns {string} CSS variable name
+   */
+  getCSSVariable(key) {
+    return cssVariableMap[key];
+  }
+  /**
+   * Get all CSS variable mappings
+   * @returns {object} Map of keys to CSS variable names
+   */
+  getCSSVariableMap() {
+    return { ...cssVariableMap };
+  }
+}
+const theme = new Theme();
 class EarningsCalendar extends HTMLElement {
   constructor() {
     super();
@@ -52,7 +354,7 @@ class EarningsCalendar extends HTMLElement {
     return `
       :host {
         display: block;
-        font-family: var(--calendar-font, system-ui, -apple-system, sans-serif);
+        font-family: var(--font-family, system-ui, -apple-system, sans-serif);
       }
 
       .calendar-wrapper {
@@ -69,10 +371,10 @@ class EarningsCalendar extends HTMLElement {
 
       /* Month View */
       .month-container {
-        background: var(--calendar-bg, rgba(37, 37, 66, 0.5));
+        background: var(--calendar-bg);
         border-radius: 1rem;
         padding: 1.5rem;
-        border: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border: 1px solid var(--glass-border);
       }
 
       .month-header {
@@ -85,7 +387,7 @@ class EarningsCalendar extends HTMLElement {
       .month-title {
         font-size: 1.25rem;
         font-weight: 600;
-        color: var(--calendar-text-primary, #fff);
+        color: var(--text-primary);
       }
 
       .month-nav {
@@ -96,10 +398,10 @@ class EarningsCalendar extends HTMLElement {
       .nav-btn {
         width: 36px;
         height: 36px;
-        border: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border: 1px solid var(--glass-border);
         border-radius: 0.5rem;
-        background: var(--calendar-btn-bg, rgba(37, 37, 66, 0.8));
-        color: var(--calendar-text-secondary, #a0a0b0);
+        background: var(--calendar-btn-bg);
+        color: var(--text-secondary);
         cursor: pointer;
         transition: all 0.15s ease;
         display: flex;
@@ -109,9 +411,9 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .nav-btn:hover {
-        background: var(--calendar-btn-hover, rgba(76, 201, 240, 0.2));
-        border-color: var(--calendar-accent, #4cc9f0);
-        color: var(--calendar-accent, #4cc9f0);
+        background: var(--calendar-btn-hover);
+        border-color: var(--color-primary);
+        color: var(--color-primary);
       }
 
       /* Weekday Headers */
@@ -126,7 +428,7 @@ class EarningsCalendar extends HTMLElement {
         text-align: center;
         font-size: 0.75rem;
         font-weight: 500;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
         padding: 0.5rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -142,7 +444,7 @@ class EarningsCalendar extends HTMLElement {
       .day-cell {
         aspect-ratio: 1;
         min-height: 60px;
-        background: var(--calendar-day-bg, rgba(26, 26, 46, 0.5));
+        background: var(--calendar-day-bg);
         border: 1px solid transparent;
         border-radius: 0.5rem;
         padding: 0.375rem;
@@ -155,8 +457,8 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .day-cell:hover {
-        background: var(--calendar-day-hover, rgba(76, 201, 240, 0.1));
-        border-color: var(--calendar-border, rgba(255, 255, 255, 0.1));
+        background: var(--calendar-day-hover);
+        border-color: var(--glass-border);
         transform: scale(1.02);
         z-index: 1;
       }
@@ -166,32 +468,32 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .day-cell.today {
-        border-color: var(--calendar-accent, #4cc9f0);
-        background: rgba(76, 201, 240, 0.15);
+        border-color: var(--color-primary);
+        background: var(--calendar-day-hover);
       }
 
       .day-cell.selected {
-        background: var(--calendar-accent, #4cc9f0);
-        border-color: var(--calendar-accent, #4cc9f0);
+        background: var(--color-primary);
+        border-color: var(--color-primary);
       }
 
       .day-cell.selected .day-number {
-        color: var(--calendar-bg, #1a1a2e);
+        color: var(--bg-surface);
       }
 
       .day-cell.has-earnings {
-        border-color: var(--calendar-border, rgba(255, 255, 255, 0.2));
+        border-color: var(--glass-border);
       }
 
       .day-number {
         font-size: 0.875rem;
         font-weight: 500;
-        color: var(--calendar-text-primary, #fff);
+        color: var(--text-primary);
         margin-bottom: auto;
       }
 
       .day-cell.today .day-number {
-        color: var(--calendar-accent, #4cc9f0);
+        color: var(--color-primary);
         font-weight: 700;
       }
 
@@ -210,11 +512,11 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-dot.before {
-        background: var(--color-earnings-before, #4cc9f0);
+        background: var(--color-earnings-before);
       }
 
       .earnings-dot.after {
-        background: var(--color-earnings-after, #7b2cbf);
+        background: var(--color-earnings-after);
       }
 
       .day-cell:hover .earnings-dot {
@@ -223,9 +525,9 @@ class EarningsCalendar extends HTMLElement {
 
       /* Day Detail Panel */
       .detail-container {
-        background: var(--calendar-bg, rgba(37, 37, 66, 0.5));
+        background: var(--calendar-bg);
         border-radius: 1rem;
-        border: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border: 1px solid var(--glass-border);
         overflow: hidden;
         display: flex;
         flex-direction: column;
@@ -233,8 +535,8 @@ class EarningsCalendar extends HTMLElement {
 
       .detail-header {
         padding: 1.5rem;
-        background: var(--calendar-header-bg, rgba(37, 37, 66, 0.8));
-        border-bottom: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        background: var(--calendar-header-bg);
+        border-bottom: 1px solid var(--glass-border);
       }
 
       .detail-date-wrapper {
@@ -247,18 +549,18 @@ class EarningsCalendar extends HTMLElement {
       .detail-day-number {
         font-size: 2.5rem;
         font-weight: 700;
-        color: var(--calendar-accent, #4cc9f0);
+        color: var(--color-primary);
         line-height: 1;
       }
 
       .detail-weekday {
         font-size: 1rem;
-        color: var(--calendar-text-secondary, #a0a0b0);
+        color: var(--text-secondary);
       }
 
       .detail-full-date {
         font-size: 0.875rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
       }
 
       /* Earnings List */
@@ -273,7 +575,7 @@ class EarningsCalendar extends HTMLElement {
 
       .earnings-count {
         font-size: 0.75rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
         text-transform: uppercase;
         letter-spacing: 0.05em;
         margin-bottom: 0.5rem;
@@ -284,7 +586,7 @@ class EarningsCalendar extends HTMLElement {
         align-items: center;
         gap: 0.75rem;
         padding: 0.875rem;
-        background: var(--calendar-item-bg, rgba(26, 26, 46, 0.6));
+        background: var(--calendar-item-bg);
         border-radius: 0.5rem;
         border-left: 3px solid;
         cursor: pointer;
@@ -292,24 +594,24 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-item.before {
-        border-left-color: var(--color-earnings-before, #4cc9f0);
+        border-left-color: var(--color-earnings-before);
       }
 
       .earnings-item.after {
-        border-left-color: var(--color-earnings-after, #7b2cbf);
+        border-left-color: var(--color-earnings-after);
       }
 
       .earnings-item:hover {
-        background: var(--calendar-item-hover, rgba(76, 201, 240, 0.1));
+        background: var(--calendar-item-hover);
         transform: translateX(4px);
       }
 
       .earnings-symbol {
         font-size: 1rem;
         font-weight: 600;
-        color: var(--calendar-text-primary, #fff);
+        color: var(--text-primary);
         min-width: 60px;
-        font-family: var(--font-mono, monospace);
+        font-family: var(--font-mono);
       }
 
       .earnings-info {
@@ -321,7 +623,7 @@ class EarningsCalendar extends HTMLElement {
 
       .earnings-name {
         font-size: 0.8125rem;
-        color: var(--calendar-text-secondary, #a0a0b0);
+        color: var(--text-secondary);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -334,17 +636,17 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-timing.before {
-        color: var(--color-earnings-before, #4cc9f0);
+        color: var(--color-earnings-before);
       }
 
       .earnings-timing.after {
-        color: var(--color-earnings-after, #7b2cbf);
+        color: var(--color-earnings-after);
       }
 
       .empty-state {
         text-align: center;
         padding: 2rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .empty-state-icon {
@@ -363,7 +665,7 @@ class EarningsCalendar extends HTMLElement {
         justify-content: center;
         gap: 1.5rem;
         padding: 1rem;
-        border-top: 1px solid var(--calendar-border, rgba(255, 255, 255, 0.1));
+        border-top: 1px solid var(--glass-border);
       }
 
       .legend-item {
@@ -371,7 +673,7 @@ class EarningsCalendar extends HTMLElement {
         align-items: center;
         gap: 0.5rem;
         font-size: 0.75rem;
-        color: var(--calendar-text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .legend-dot {
@@ -381,11 +683,11 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .legend-dot.before {
-        background: var(--color-earnings-before, #4cc9f0);
+        background: var(--color-earnings-before);
       }
 
       .legend-dot.after {
-        background: var(--color-earnings-after, #7b2cbf);
+        background: var(--color-earnings-after);
       }
 
       /* Page Turn Animation */
@@ -419,11 +721,11 @@ class EarningsCalendar extends HTMLElement {
       }
 
       .earnings-list::-webkit-scrollbar-track {
-        background: transparent;
+        background: var(--scrollbar-track);
       }
 
       .earnings-list::-webkit-scrollbar-thumb {
-        background: var(--calendar-border, rgba(255, 255, 255, 0.1));
+        background: var(--scrollbar-thumb);
         border-radius: 2px;
       }
     `;
@@ -756,12 +1058,56 @@ class SettingsPanel extends HTMLElement {
       sourceTreeUrl: "/data/source-tree.json",
       sections: [
         { id: "general", name: "General", icon: "&#9881;" },
+        { id: "theme", name: "Theme", icon: "&#127912;" },
         { id: "source", name: "Source Code", icon: "&#128193;" },
         { id: "about", name: "About", icon: "&#9432;" }
       ],
       settings: [],
       onSettingChange: null
     };
+    this.colorGroups = [
+      {
+        name: "Primary Colors",
+        colors: [
+          { key: "colorPrimary", label: "Primary" },
+          { key: "colorPrimaryDark", label: "Primary Dark" },
+          { key: "colorPrimaryLight", label: "Primary Light" },
+          { key: "colorSecondary", label: "Secondary" }
+        ]
+      },
+      {
+        name: "Semantic Colors",
+        colors: [
+          { key: "colorSuccess", label: "Success / Bullish" },
+          { key: "colorWarning", label: "Warning / Hold" },
+          { key: "colorDanger", label: "Danger / Bearish" },
+          { key: "colorInfo", label: "Info" }
+        ]
+      },
+      {
+        name: "Background Colors",
+        colors: [
+          { key: "bgDeep", label: "Deep Background" },
+          { key: "bgSurface", label: "Surface" },
+          { key: "bgElevated", label: "Elevated" }
+        ]
+      },
+      {
+        name: "Text Colors",
+        colors: [
+          { key: "textPrimary", label: "Primary Text" },
+          { key: "textSecondary", label: "Secondary Text" },
+          { key: "textMuted", label: "Muted Text" }
+        ]
+      },
+      {
+        name: "Calendar Colors",
+        colors: [
+          { key: "colorEarningsBefore", label: "Before Market" },
+          { key: "colorEarningsAfter", label: "After Hours" }
+        ]
+      }
+    ];
   }
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
@@ -1152,6 +1498,149 @@ class SettingsPanel extends HTMLElement {
         color: var(--settings-text-muted, #606070);
       }
 
+      /* Theme / Color Settings */
+      .color-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .color-group-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--settings-text-muted, #606070);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.75rem;
+      }
+
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .color-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 0.75rem;
+        background: var(--settings-bg-elevated, #252542);
+        border-radius: 0.5rem;
+        transition: background 0.15s ease;
+      }
+
+      .color-item:hover {
+        background: var(--settings-bg-surface, #1a1a2e);
+      }
+
+      .color-preview {
+        width: 32px;
+        height: 32px;
+        border-radius: 0.375rem;
+        border: 2px solid var(--settings-border, rgba(255,255,255,0.1));
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .color-preview:hover {
+        border-color: var(--settings-accent, #4cc9f0);
+      }
+
+      .color-preview input[type="color"] {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        width: calc(100% + 20px);
+        height: calc(100% + 20px);
+        border: none;
+        cursor: pointer;
+        opacity: 0;
+      }
+
+      .color-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .color-label {
+        font-size: 0.8125rem;
+        color: var(--settings-text-primary, #fff);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .color-value {
+        font-size: 0.6875rem;
+        font-family: monospace;
+        color: var(--settings-text-muted, #606070);
+        text-transform: uppercase;
+      }
+
+      .theme-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--settings-border, rgba(255,255,255,0.1));
+        flex-wrap: wrap;
+      }
+
+      .theme-btn {
+        padding: 0.625rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: 1px solid var(--settings-border, rgba(255,255,255,0.1));
+      }
+
+      .theme-btn.primary {
+        background: var(--settings-accent, #4cc9f0);
+        color: var(--settings-bg-surface, #1a1a2e);
+        border-color: var(--settings-accent, #4cc9f0);
+      }
+
+      .theme-btn.primary:hover {
+        filter: brightness(1.1);
+      }
+
+      .theme-btn.secondary {
+        background: transparent;
+        color: var(--settings-text-secondary, #a0a0b0);
+      }
+
+      .theme-btn.secondary:hover {
+        background: var(--settings-bg-elevated, #252542);
+        color: var(--settings-text-primary, #fff);
+      }
+
+      .theme-btn.danger {
+        background: transparent;
+        color: var(--settings-text-secondary, #a0a0b0);
+      }
+
+      .theme-btn.danger:hover {
+        background: rgba(239, 71, 111, 0.2);
+        color: #ef476f;
+        border-color: #ef476f;
+      }
+
+      .theme-status {
+        font-size: 0.75rem;
+        color: var(--settings-accent, #4cc9f0);
+        margin-left: auto;
+        align-self: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .theme-status.show {
+        opacity: 1;
+      }
+
       @media (max-width: 768px) {
         .panel {
           width: 95%;
@@ -1198,6 +1687,18 @@ class SettingsPanel extends HTMLElement {
               <h3 class="section-title">General Settings</h3>
               <p class="section-desc">Configure application preferences</p>
               ${this.renderSettings(settings)}
+            </div>
+
+            <div class="section" id="section-theme">
+              <h3 class="section-title">Theme Colors</h3>
+              <p class="section-desc">Customize the application color scheme</p>
+              ${this.renderColorSettings()}
+              <div class="theme-actions">
+                <button class="theme-btn primary" id="save-theme-btn">Save Theme</button>
+                <button class="theme-btn secondary" id="export-theme-btn">Export</button>
+                <button class="theme-btn danger" id="reset-theme-btn">Reset to Defaults</button>
+                <span class="theme-status" id="theme-status"></span>
+              </div>
             </div>
 
             <div class="section" id="section-source">
@@ -1259,8 +1760,34 @@ class SettingsPanel extends HTMLElement {
       return "";
     }).join("");
   }
+  renderColorSettings() {
+    return this.colorGroups.map((group) => `
+      <div class="color-group">
+        <div class="color-group-title">${group.name}</div>
+        <div class="color-grid">
+          ${group.colors.map((color) => {
+      const currentValue = theme.get(color.key) || defaultColors[color.key] || "#000000";
+      return `
+              <div class="color-item">
+                <div class="color-preview" style="background-color: ${currentValue}">
+                  <input type="color"
+                    id="color-${color.key}"
+                    data-color-key="${color.key}"
+                    value="${currentValue}">
+                </div>
+                <div class="color-info">
+                  <div class="color-label">${color.label}</div>
+                  <div class="color-value" id="color-value-${color.key}">${currentValue}</div>
+                </div>
+              </div>
+            `;
+    }).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
   setupEventListeners() {
-    var _a, _b;
+    var _a, _b, _c, _d, _e;
     (_a = this.shadowRoot.getElementById("close-btn")) == null ? void 0 : _a.addEventListener("click", () => {
       this.close();
     });
@@ -1293,6 +1820,58 @@ class SettingsPanel extends HTMLElement {
         }
       });
     });
+    this.shadowRoot.querySelectorAll('input[type="color"]').forEach((input) => {
+      input.addEventListener("input", (e) => {
+        const key = e.target.dataset.colorKey;
+        const value = e.target.value;
+        const preview = e.target.closest(".color-preview");
+        if (preview) {
+          preview.style.backgroundColor = value;
+        }
+        const valueDisplay = this.shadowRoot.getElementById(`color-value-${key}`);
+        if (valueDisplay) {
+          valueDisplay.textContent = value;
+        }
+        theme.set(key, value);
+        theme.apply();
+      });
+    });
+    (_c = this.shadowRoot.getElementById("save-theme-btn")) == null ? void 0 : _c.addEventListener("click", () => {
+      theme.save();
+      this.showThemeStatus("Theme saved");
+    });
+    (_d = this.shadowRoot.getElementById("export-theme-btn")) == null ? void 0 : _d.addEventListener("click", () => {
+      const colors = theme.getColors();
+      const json = JSON.stringify(colors, null, 2);
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "heisenberg-theme.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      this.showThemeStatus("Theme exported");
+    });
+    (_e = this.shadowRoot.getElementById("reset-theme-btn")) == null ? void 0 : _e.addEventListener("click", () => {
+      if (confirm("Reset all colors to defaults?")) {
+        theme.reset();
+        theme.apply();
+        this.render();
+        this.setupEventListeners();
+        this.switchSection("theme");
+        this.showThemeStatus("Theme reset to defaults");
+      }
+    });
+  }
+  showThemeStatus(message) {
+    const status = this.shadowRoot.getElementById("theme-status");
+    if (status) {
+      status.textContent = message;
+      status.classList.add("show");
+      setTimeout(() => {
+        status.classList.remove("show");
+      }, 2e3);
+    }
   }
   disconnectedCallback() {
     if (this._escapeHandler) {
@@ -1481,6 +2060,16 @@ class StockDetailsModal extends HTMLElement {
     this.stockData = null;
     this.loading = false;
     this.error = null;
+    this.allEarnings = [];
+    this.currentIndex = 0;
+    this.isNavigating = false;
+    this.isDragging = false;
+    this.dragOffset = { x: 0, y: 0 };
+    this.isResizing = false;
+    this.resizeEdge = null;
+    this.initialSize = { width: 0, height: 0 };
+    this.initialPos = { x: 0, y: 0 };
+    this.minSize = { width: 400, height: 300 };
   }
   connectedCallback() {
     this.render();
@@ -1491,78 +2080,97 @@ class StockDetailsModal extends HTMLElement {
       :host {
         display: none;
         position: fixed;
-        inset: 0;
         z-index: 1000;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 900px;
+        height: 700px;
+        min-width: 400px;
+        min-height: 300px;
       }
 
       :host(.open) {
         display: block;
       }
 
-      .overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.8);
-        backdrop-filter: blur(8px);
-      }
-
-      .modal {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 95%;
-        max-width: 1100px;
-        height: 90vh;
-        max-height: 800px;
-        background: var(--modal-bg, #1a1a2e);
-        border-radius: 1.5rem;
-        border: 1px solid var(--modal-border, rgba(255, 255, 255, 0.1));
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      .panel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: var(--panel-bg);
+        border-radius: 1rem;
+        border: 1px solid var(--panel-border);
+        box-shadow: 0 8px 32px var(--shadow-color), 0 0 0 1px var(--glass-highlight);
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        font-family: system-ui, -apple-system, sans-serif;
+        font-family: var(--font-family);
       }
 
-      /* Header */
-      .modal-header {
+      /* Resize handles */
+      .resize-handle {
+        position: absolute;
+        z-index: 10;
+      }
+
+      .resize-handle.top { top: -4px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+      .resize-handle.bottom { bottom: -4px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+      .resize-handle.left { left: -4px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+      .resize-handle.right { right: -4px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+      .resize-handle.top-left { top: -4px; left: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
+      .resize-handle.top-right { top: -4px; right: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+      .resize-handle.bottom-left { bottom: -4px; left: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+      .resize-handle.bottom-right { bottom: -4px; right: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
+
+      /* Header - drag handle */
+      .panel-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1.25rem 1.5rem;
-        background: var(--modal-header-bg, #252542);
-        border-bottom: 1px solid var(--modal-border, rgba(255, 255, 255, 0.1));
+        padding: 0.875rem 1rem;
+        background: var(--panel-header-bg);
+        border-bottom: 1px solid var(--panel-border);
+        cursor: grab;
+        user-select: none;
+      }
+
+      .panel-header:active {
+        cursor: grabbing;
       }
 
       .stock-title {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 0.75rem;
       }
 
       .stock-symbol {
-        font-size: 1.5rem;
+        font-size: 1.25rem;
         font-weight: 700;
-        color: var(--accent, #4cc9f0);
-        font-family: monospace;
+        color: var(--color-primary);
+        font-family: var(--font-mono);
       }
 
       .stock-name {
-        font-size: 1rem;
-        color: var(--text-secondary, #a0a0b0);
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .stock-price-info {
         display: flex;
         align-items: baseline;
-        gap: 0.75rem;
+        gap: 0.5rem;
       }
 
       .stock-price {
-        font-size: 1.75rem;
+        font-size: 1.25rem;
         font-weight: 600;
-        color: var(--text-primary, #fff);
+        color: var(--text-primary);
       }
 
       .stock-change {
@@ -1573,73 +2181,113 @@ class StockDetailsModal extends HTMLElement {
       }
 
       .stock-change.positive {
-        color: #06d6a0;
-        background: rgba(6, 214, 160, 0.15);
+        color: var(--color-bullish);
+        background: color-mix(in srgb, var(--color-bullish) 15%, transparent);
       }
 
       .stock-change.negative {
-        color: #ef476f;
-        background: rgba(239, 71, 111, 0.15);
+        color: var(--color-bearish);
+        background: color-mix(in srgb, var(--color-bearish) 15%, transparent);
       }
 
       .close-btn {
-        width: 36px;
-        height: 36px;
+        width: 28px;
+        height: 28px;
         border: none;
-        border-radius: 0.5rem;
+        border-radius: 0.375rem;
         background: transparent;
-        color: var(--text-muted, #606070);
-        font-size: 1.5rem;
+        color: var(--text-muted);
+        font-size: 1.25rem;
         cursor: pointer;
         transition: all 0.15s ease;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
       }
 
       .close-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: var(--text-primary, #fff);
+        background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+        color: var(--color-danger);
+      }
+
+      /* Navigation hint */
+      .nav-hint {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        padding: 0 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .nav-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+      }
+
+      .nav-arrow {
+        font-size: 0.75rem;
+        opacity: 0.5;
+      }
+
+      .nav-position {
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        color: var(--text-secondary);
+      }
+
+      /* Page turn animation for content */
+      @keyframes stockTransition {
+        0% { opacity: 1; transform: translateY(0); }
+        50% { opacity: 0.3; transform: translateY(-10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      .stock-transition {
+        animation: stockTransition 200ms ease-out;
       }
 
       /* Content */
-      .modal-content {
+      .panel-content {
         flex: 1;
         overflow-y: auto;
-        padding: 1.5rem;
+        padding: 1rem;
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 1.5rem;
+        gap: 1rem;
       }
 
-      @media (max-width: 900px) {
-        .modal-content {
+      @media (max-width: 700px) {
+        .panel-content {
           grid-template-columns: 1fr;
         }
       }
 
       /* Sections */
       .section {
-        background: var(--section-bg, rgba(37, 37, 66, 0.5));
-        border-radius: 1rem;
-        padding: 1.25rem;
-        border: 1px solid var(--modal-border, rgba(255, 255, 255, 0.1));
+        background: var(--panel-section-bg);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        border: 1px solid var(--panel-border);
       }
 
       .section-title {
-        font-size: 0.875rem;
+        font-size: 0.75rem;
         font-weight: 600;
-        color: var(--accent, #4cc9f0);
+        color: var(--color-primary);
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        margin-bottom: 1rem;
+        margin-bottom: 0.75rem;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.375rem;
       }
 
       .section-title-icon {
-        font-size: 1rem;
+        font-size: 0.875rem;
       }
 
       /* Quote Section */
@@ -1653,19 +2301,19 @@ class StockDetailsModal extends HTMLElement {
         display: flex;
         justify-content: space-between;
         padding: 0.5rem 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid var(--glass-highlight);
       }
 
       .quote-label {
         font-size: 0.8125rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .quote-value {
         font-size: 0.875rem;
         font-weight: 500;
-        color: var(--text-primary, #fff);
-        font-family: monospace;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
       }
 
       /* Statistics Section */
@@ -1681,7 +2329,7 @@ class StockDetailsModal extends HTMLElement {
 
       .stat-group-title {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         margin-bottom: 0.5rem;
         text-transform: uppercase;
       }
@@ -1694,21 +2342,21 @@ class StockDetailsModal extends HTMLElement {
       }
 
       .stat-label {
-        color: var(--text-secondary, #a0a0b0);
+        color: var(--text-secondary);
       }
 
       .stat-value {
         font-weight: 500;
-        color: var(--text-primary, #fff);
-        font-family: monospace;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
       }
 
       .stat-value.positive {
-        color: #06d6a0;
+        color: var(--color-bullish);
       }
 
       .stat-value.negative {
-        color: #ef476f;
+        color: var(--color-bearish);
       }
 
       /* Earnings History */
@@ -1721,15 +2369,15 @@ class StockDetailsModal extends HTMLElement {
       .earnings-table th {
         text-align: left;
         padding: 0.5rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         font-weight: 500;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid var(--glass-border);
       }
 
       .earnings-table td {
         padding: 0.5rem;
-        color: var(--text-secondary, #a0a0b0);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--glass-highlight);
       }
 
       .earnings-table .surprise {
@@ -1737,11 +2385,11 @@ class StockDetailsModal extends HTMLElement {
       }
 
       .earnings-table .beat {
-        color: #06d6a0;
+        color: var(--color-bullish);
       }
 
       .earnings-table .miss {
-        color: #ef476f;
+        color: var(--color-bearish);
       }
 
       /* Analyst Estimates */
@@ -1769,7 +2417,7 @@ class StockDetailsModal extends HTMLElement {
       }
 
       .estimate-card {
-        background: rgba(26, 26, 46, 0.5);
+        background: var(--calendar-day-bg);
         border-radius: 0.75rem;
         padding: 1rem;
         text-align: center;
@@ -1777,7 +2425,7 @@ class StockDetailsModal extends HTMLElement {
 
       .estimate-period {
         font-size: 0.6875rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         text-transform: uppercase;
         margin-bottom: 0.5rem;
       }
@@ -1785,14 +2433,32 @@ class StockDetailsModal extends HTMLElement {
       .estimate-value {
         font-size: 1.25rem;
         font-weight: 600;
-        color: var(--text-primary, #fff);
-        font-family: monospace;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
       }
 
       .estimate-range {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
         margin-top: 0.25rem;
+      }
+
+      .estimate-growth {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        margin-top: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+      }
+
+      .estimate-growth.positive {
+        color: var(--color-bullish);
+        background: color-mix(in srgb, var(--color-bullish) 15%, transparent);
+      }
+
+      .estimate-growth.negative {
+        color: var(--color-bearish);
+        background: color-mix(in srgb, var(--color-bearish) 15%, transparent);
       }
 
       /* Rating */
@@ -1812,18 +2478,18 @@ class StockDetailsModal extends HTMLElement {
       }
 
       .rating-badge.buy {
-        background: rgba(6, 214, 160, 0.2);
-        color: #06d6a0;
+        background: color-mix(in srgb, var(--color-success) 20%, transparent);
+        color: var(--color-success);
       }
 
       .rating-badge.hold {
-        background: rgba(255, 209, 102, 0.2);
-        color: #ffd166;
+        background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+        color: var(--color-warning);
       }
 
       .rating-badge.sell {
-        background: rgba(239, 71, 111, 0.2);
-        color: #ef476f;
+        background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+        color: var(--color-danger);
       }
 
       .rating-bars {
@@ -1842,14 +2508,14 @@ class StockDetailsModal extends HTMLElement {
         padding-bottom: 0.25rem;
         font-size: 0.625rem;
         font-weight: 600;
-        color: #fff;
+        color: var(--text-primary);
       }
 
-      .rating-bar.strong-buy { background: #06d6a0; }
-      .rating-bar.buy { background: #4cc9f0; }
-      .rating-bar.hold { background: #ffd166; }
-      .rating-bar.sell { background: #ff9f1c; }
-      .rating-bar.strong-sell { background: #ef476f; }
+      .rating-bar.strong-buy { background: var(--color-success); }
+      .rating-bar.buy { background: var(--color-primary); }
+      .rating-bar.hold { background: var(--color-warning); }
+      .rating-bar.sell { background: var(--color-warning-dark); }
+      .rating-bar.strong-sell { background: var(--color-danger); }
 
       .target-price {
         text-align: center;
@@ -1857,18 +2523,18 @@ class StockDetailsModal extends HTMLElement {
 
       .target-label {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .target-value {
         font-size: 1.25rem;
         font-weight: 600;
-        color: var(--accent, #4cc9f0);
+        color: var(--color-primary);
       }
 
       .target-range {
         font-size: 0.75rem;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       /* Loading / Error */
@@ -1878,14 +2544,14 @@ class StockDetailsModal extends HTMLElement {
         align-items: center;
         justify-content: center;
         height: 200px;
-        color: var(--text-muted, #606070);
+        color: var(--text-muted);
       }
 
       .loading-spinner {
         width: 40px;
         height: 40px;
-        border: 3px solid rgba(76, 201, 240, 0.2);
-        border-top-color: var(--accent, #4cc9f0);
+        border: 3px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+        border-top-color: var(--color-primary);
         border-radius: 50%;
         animation: spin 1s linear infinite;
         margin-bottom: 1rem;
@@ -1901,16 +2567,16 @@ class StockDetailsModal extends HTMLElement {
       }
 
       /* Scrollbar */
-      .modal-content::-webkit-scrollbar {
+      .panel-content::-webkit-scrollbar {
         width: 6px;
       }
 
-      .modal-content::-webkit-scrollbar-track {
-        background: transparent;
+      .panel-content::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
       }
 
-      .modal-content::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.1);
+      .panel-content::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
         border-radius: 3px;
       }
     `;
@@ -1918,12 +2584,29 @@ class StockDetailsModal extends HTMLElement {
   render() {
     this.shadowRoot.innerHTML = `
       <style>${this.getStyles()}</style>
-      <div class="overlay" id="overlay"></div>
-      <div class="modal">
-        <div class="modal-header">
+      <div class="panel">
+        <!-- Resize handles -->
+        <div class="resize-handle top" data-edge="top"></div>
+        <div class="resize-handle bottom" data-edge="bottom"></div>
+        <div class="resize-handle left" data-edge="left"></div>
+        <div class="resize-handle right" data-edge="right"></div>
+        <div class="resize-handle top-left" data-edge="top-left"></div>
+        <div class="resize-handle top-right" data-edge="top-right"></div>
+        <div class="resize-handle bottom-left" data-edge="bottom-left"></div>
+        <div class="resize-handle bottom-right" data-edge="bottom-right"></div>
+
+        <div class="panel-header" id="panel-header">
           <div class="stock-title">
             <span class="stock-symbol" id="symbol">--</span>
             <span class="stock-name" id="name">Loading...</span>
+          </div>
+          <div class="nav-hint">
+            <span class="nav-indicator">
+              <span class="nav-arrow">&#9650;</span>
+              <span class="nav-arrow">&#9660;</span>
+            </span>
+            <span>scroll</span>
+            <span class="nav-position" id="nav-position"></span>
           </div>
           <div class="stock-price-info">
             <span class="stock-price" id="price">--</span>
@@ -1931,7 +2614,7 @@ class StockDetailsModal extends HTMLElement {
           </div>
           <button class="close-btn" id="close-btn">&times;</button>
         </div>
-        <div class="modal-content" id="content">
+        <div class="panel-content" id="content">
           <div class="loading-state">
             <div class="loading-spinner"></div>
             <span>Loading stock data...</span>
@@ -1941,19 +2624,178 @@ class StockDetailsModal extends HTMLElement {
     `;
   }
   setupEventListeners() {
-    var _a, _b;
+    var _a;
     (_a = this.shadowRoot.getElementById("close-btn")) == null ? void 0 : _a.addEventListener("click", () => this.close());
-    (_b = this.shadowRoot.getElementById("overlay")) == null ? void 0 : _b.addEventListener("click", () => this.close());
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.isOpen) this.close();
+      if (this.isOpen && e.key === "ArrowUp") {
+        e.preventDefault();
+        this.navigateStock(-1);
+      } else if (this.isOpen && e.key === "ArrowDown") {
+        e.preventDefault();
+        this.navigateStock(1);
+      }
     });
+    const header = this.shadowRoot.getElementById("panel-header");
+    header == null ? void 0 : header.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const direction = Math.sign(e.deltaY);
+      this.navigateStock(direction);
+    }, { passive: false });
+    header == null ? void 0 : header.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".close-btn") || e.target.closest(".nav-hint")) return;
+      this.startDrag(e);
+    });
+    this.shadowRoot.querySelectorAll(".resize-handle").forEach((handle) => {
+      handle.addEventListener("mousedown", (e) => {
+        this.startResize(e, handle.dataset.edge);
+      });
+    });
+    document.addEventListener("mousemove", (e) => this.onMouseMove(e));
+    document.addEventListener("mouseup", () => this.onMouseUp());
+  }
+  startDrag(e) {
+    this.isDragging = true;
+    const rect = this.getBoundingClientRect();
+    this.dragOffset = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+    this.style.transition = "none";
+    document.body.style.userSelect = "none";
+  }
+  startResize(e, edge) {
+    this.isResizing = true;
+    this.resizeEdge = edge;
+    const rect = this.getBoundingClientRect();
+    this.initialSize = { width: rect.width, height: rect.height };
+    this.initialPos = { x: rect.left, y: rect.top };
+    this.resizeStart = { x: e.clientX, y: e.clientY };
+    this.style.transition = "none";
+    document.body.style.userSelect = "none";
+  }
+  onMouseMove(e) {
+    if (this.isDragging) {
+      const x = e.clientX - this.dragOffset.x;
+      const y = e.clientY - this.dragOffset.y;
+      const maxX = window.innerWidth - this.offsetWidth;
+      const maxY = window.innerHeight - this.offsetHeight;
+      this.style.left = `${Math.max(0, Math.min(x, maxX))}px`;
+      this.style.top = `${Math.max(0, Math.min(y, maxY))}px`;
+      this.style.transform = "none";
+    }
+    if (this.isResizing) {
+      const dx = e.clientX - this.resizeStart.x;
+      const dy = e.clientY - this.resizeStart.y;
+      const edge = this.resizeEdge;
+      let newWidth = this.initialSize.width;
+      let newHeight = this.initialSize.height;
+      let newLeft = this.initialPos.x;
+      let newTop = this.initialPos.y;
+      if (edge.includes("right")) {
+        newWidth = Math.max(this.minSize.width, this.initialSize.width + dx);
+      } else if (edge.includes("left")) {
+        newWidth = Math.max(this.minSize.width, this.initialSize.width - dx);
+        if (newWidth > this.minSize.width) {
+          newLeft = this.initialPos.x + dx;
+        }
+      }
+      if (edge.includes("bottom")) {
+        newHeight = Math.max(this.minSize.height, this.initialSize.height + dy);
+      } else if (edge.includes("top")) {
+        newHeight = Math.max(this.minSize.height, this.initialSize.height - dy);
+        if (newHeight > this.minSize.height) {
+          newTop = this.initialPos.y + dy;
+        }
+      }
+      this.style.width = `${newWidth}px`;
+      this.style.height = `${newHeight}px`;
+      this.style.left = `${newLeft}px`;
+      this.style.top = `${newTop}px`;
+      this.style.transform = "none";
+    }
+  }
+  onMouseUp() {
+    this.isDragging = false;
+    this.isResizing = false;
+    this.resizeEdge = null;
+    document.body.style.userSelect = "";
   }
   async open(symbol, name) {
     this.isOpen = true;
     this.classList.add("open");
-    document.body.style.overflow = "hidden";
+    const index = this.allEarnings.findIndex((e) => e.symbol === symbol);
+    if (index >= 0) {
+      this.currentIndex = index;
+    }
+    await this.loadStock(symbol, name);
+  }
+  close() {
+    this.isOpen = false;
+    this.classList.remove("open");
+    this.stockData = null;
+    this.style.left = "50%";
+    this.style.top = "60px";
+    this.style.transform = "translateX(-50%)";
+    this.style.width = "900px";
+    this.style.height = "700px";
+  }
+  /**
+   * Set all earnings data for navigation
+   * @param {Array} earnings - Array of earnings objects sorted by date
+   */
+  setEarnings(earnings) {
+    this.allEarnings = [...earnings].sort((a, b) => {
+      const dateCompare = a.date.localeCompare(b.date);
+      if (dateCompare !== 0) return dateCompare;
+      if (a.timing === "bmo" && b.timing === "amc") return -1;
+      if (a.timing === "amc" && b.timing === "bmo") return 1;
+      return a.symbol.localeCompare(b.symbol);
+    });
+  }
+  /**
+   * Navigate to previous or next stock
+   * @param {number} direction - -1 for previous, 1 for next
+   */
+  navigateStock(direction) {
+    if (this.isNavigating || this.allEarnings.length === 0) return;
+    const newIndex = this.currentIndex + direction;
+    if (newIndex < 0 || newIndex >= this.allEarnings.length) {
+      return;
+    }
+    this.isNavigating = true;
+    this.currentIndex = newIndex;
+    const earning = this.allEarnings[this.currentIndex];
+    const content = this.shadowRoot.getElementById("content");
+    content == null ? void 0 : content.classList.add("stock-transition");
+    this.loadStock(earning.symbol, earning.name);
+    this.dispatchEvent(new CustomEvent("stock-navigated", {
+      detail: earning,
+      bubbles: true
+    }));
+    setTimeout(() => {
+      content == null ? void 0 : content.classList.remove("stock-transition");
+      this.isNavigating = false;
+    }, 200);
+  }
+  /**
+   * Update the position indicator
+   */
+  updatePositionIndicator() {
+    const posEl = this.shadowRoot.getElementById("nav-position");
+    if (!posEl || this.allEarnings.length === 0) return;
+    const current = this.allEarnings[this.currentIndex];
+    const dayEarnings = this.allEarnings.filter((e) => e.date === current.date);
+    const dayIndex = dayEarnings.findIndex((e) => e.symbol === current.symbol) + 1;
+    posEl.textContent = `${dayIndex}/${dayEarnings.length} on ${current.date}`;
+  }
+  /**
+   * Load stock data without changing open state
+   */
+  async loadStock(symbol, name) {
     this.shadowRoot.getElementById("symbol").textContent = symbol;
     this.shadowRoot.getElementById("name").textContent = name;
+    this.updatePositionIndicator();
     this.showLoading();
     try {
       const response = await fetch(`http://localhost:8001/api/stock/${symbol}`);
@@ -1964,12 +2806,6 @@ class StockDetailsModal extends HTMLElement {
       console.error("Error fetching stock data:", error);
       this.showError(error.message);
     }
-  }
-  close() {
-    this.isOpen = false;
-    this.classList.remove("open");
-    document.body.style.overflow = "";
-    this.stockData = null;
   }
   showLoading() {
     const content = this.shadowRoot.getElementById("content");
@@ -2244,12 +3080,15 @@ class StockDetailsModal extends HTMLElement {
         </div>
       `;
     }
+    const growth = estimate.growth;
+    const growthDisplay = growth != null ? `<div class="estimate-growth ${growth >= 0 ? "positive" : "negative"}">${growth >= 0 ? "+" : ""}${(growth * 100).toFixed(1)}% YoY</div>` : "";
     return `
       <div class="estimate-card">
         <div class="estimate-period">${period}</div>
         <div class="estimate-value">$${((_a = estimate.eps_estimate) == null ? void 0 : _a.toFixed(2)) || "--"}</div>
         <div class="estimate-range">${((_b = estimate.eps_low) == null ? void 0 : _b.toFixed(2)) || "--"} - ${((_c = estimate.eps_high) == null ? void 0 : _c.toFixed(2)) || "--"}</div>
         <div class="estimate-range">${estimate.num_analysts || "--"} analysts</div>
+        ${growthDisplay}
       </div>
     `;
   }
@@ -2374,6 +3213,8 @@ const earningsApi = {
     });
   }
 };
+theme.load();
+theme.apply();
 if (!customElements.get("earnings-calendar")) {
   customElements.define("earnings-calendar", EarningsCalendar);
 }
@@ -2407,6 +3248,9 @@ async function initApp() {
   const stockModal = document.getElementById("stock-details-modal");
   earningsData = await loadEarningsData();
   console.log(`Loaded ${earningsData.length} earnings entries from API`);
+  if (stockModal) {
+    stockModal.setEarnings(earningsData);
+  }
   if (earningsCalendar) {
     earningsCalendar.setEarnings(earningsData);
     if (earningsData.length > 0) {
@@ -2424,6 +3268,14 @@ async function initApp() {
         stockModal.open(e.detail.symbol, e.detail.name);
       }
     });
+    if (stockModal) {
+      stockModal.addEventListener("stock-navigated", (e) => {
+        console.log("Stock navigated:", e.detail);
+        if (e.detail && e.detail.date) {
+          earningsCalendar.jumpToDate(e.detail.date);
+        }
+      });
+    }
   }
   if (settingsPanel) {
     settingsPanel.configure({
@@ -2500,4 +3352,4 @@ if (document.readyState === "loading") {
 } else {
   initApp();
 }
-//# sourceMappingURL=index-DfnDQE2s.js.map
+//# sourceMappingURL=index-CMduMGHU.js.map
