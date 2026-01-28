@@ -116,9 +116,31 @@ class AnalystEstimates(BaseModel):
     rating: Optional[AnalystRating] = None
 
 
+class EarningsSnapshotSummary(BaseModel):
+    """Summary of earnings day price action."""
+    earnings_date: datetime.date
+    # Earnings day prices
+    price_open: Optional[float] = None
+    price_close: Optional[float] = None
+    # Next trading day prices
+    next_day_date: Optional[datetime.date] = None
+    next_day_open: Optional[float] = None
+    next_day_close: Optional[float] = None
+    # Price movement
+    gap_pct: Optional[float] = Field(None, description="Overnight gap % (close to next open)")
+    price_change_pct: Optional[float] = Field(None, description="Total % change (close to next close)")
+    intraday_move_pct: Optional[float] = Field(None, description="Next day intraday % (open to close)")
+    # Earnings results
+    eps_estimate: Optional[float] = None
+    eps_actual: Optional[float] = None
+    eps_surprise_pct: Optional[float] = None
+
+
 class StockDetails(BaseModel):
     """Complete stock details for modal display."""
     quote: StockQuote
     statistics: StockStatistics
     earnings_history: EarningsHistory
     analyst_estimates: AnalystEstimates
+    # Earnings snapshots (historical price action around earnings)
+    earnings_snapshots: Optional[List[EarningsSnapshotSummary]] = None

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-01-20T07:52:25.620409",
+  "generated_at": "2026-01-27T23:54:41.593948",
   "project_name": "Heisenberg",
   "root": "/home/junior/src/heisenberg",
   "totals": {
-    "files": 27,
+    "files": 34,
     "directories": 12,
-    "lines": 4894,
-    "size": 1730217
+    "lines": 7449,
+    "size": 7584747
   },
   "tree": {
     "name": "heisenberg",
@@ -40,12 +40,20 @@
                 "lines": 45
               },
               {
+                "name": "earnings_snapshot.py",
+                "type": "file",
+                "path": "backend/models/earnings_snapshot.py",
+                "extension": ".py",
+                "size": 2736,
+                "lines": 89
+              },
+              {
                 "name": "stock.py",
                 "type": "file",
                 "path": "backend/models/stock.py",
                 "extension": ".py",
-                "size": 4012,
-                "lines": 123
+                "size": 5099,
+                "lines": 146
               }
             ]
           },
@@ -71,12 +79,20 @@
                 "lines": 82
               },
               {
+                "name": "earnings_snapshot.py",
+                "type": "file",
+                "path": "backend/routes/earnings_snapshot.py",
+                "extension": ".py",
+                "size": 1216,
+                "lines": 34
+              },
+              {
                 "name": "stock.py",
                 "type": "file",
                 "path": "backend/routes/stock.py",
                 "extension": ".py",
-                "size": 2132,
-                "lines": 57
+                "size": 2614,
+                "lines": 68
               }
             ]
           },
@@ -98,8 +114,8 @@
                 "type": "file",
                 "path": "backend/services/database.py",
                 "extension": ".py",
-                "size": 1613,
-                "lines": 61
+                "size": 4256,
+                "lines": 129
               },
               {
                 "name": "earnings_service.py",
@@ -110,12 +126,20 @@
                 "lines": 184
               },
               {
+                "name": "earnings_snapshot_service.py",
+                "type": "file",
+                "path": "backend/services/earnings_snapshot_service.py",
+                "extension": ".py",
+                "size": 6778,
+                "lines": 172
+              },
+              {
                 "name": "stock_service.py",
                 "type": "file",
                 "path": "backend/services/stock_service.py",
                 "extension": ".py",
-                "size": 13426,
-                "lines": 299
+                "size": 15466,
+                "lines": 350
               }
             ]
           },
@@ -124,8 +148,8 @@
             "type": "file",
             "path": "backend/main.py",
             "extension": ".py",
-            "size": 1236,
-            "lines": 48
+            "size": 1380,
+            "lines": 50
           },
           {
             "name": "requirements.txt",
@@ -162,7 +186,7 @@
             "type": "file",
             "path": "database/heisenberg.db",
             "extension": ".db",
-            "size": 1585152
+            "size": 7352320
           }
         ]
       },
@@ -172,12 +196,28 @@
         "path": "scripts",
         "children": [
           {
+            "name": "add_earnings_jan27_feb28.py",
+            "type": "file",
+            "path": "scripts/add_earnings_jan27_feb28.py",
+            "extension": ".py",
+            "size": 14458,
+            "lines": 306
+          },
+          {
             "name": "generate-source-tree.py",
             "type": "file",
             "path": "scripts/generate-source-tree.py",
             "extension": ".py",
             "size": 4515,
             "lines": 164
+          },
+          {
+            "name": "pull_earnings_data.py",
+            "type": "file",
+            "path": "scripts/pull_earnings_data.py",
+            "extension": ".py",
+            "size": 13932,
+            "lines": 399
           }
         ]
       },
@@ -211,7 +251,7 @@
                 "type": "file",
                 "path": "src/components/earnings-calendar.js",
                 "extension": ".js",
-                "size": 22463,
+                "size": 21672,
                 "lines": 791
               },
               {
@@ -219,16 +259,16 @@
                 "type": "file",
                 "path": "src/components/settings-panel.js",
                 "extension": ".js",
-                "size": 22313,
-                "lines": 825
+                "size": 31218,
+                "lines": 1126
               },
               {
                 "name": "stock-details-modal.js",
                 "type": "file",
                 "path": "src/components/stock-details-modal.js",
                 "extension": ".js",
-                "size": 25502,
-                "lines": 835
+                "size": 43017,
+                "lines": 1372
               }
             ]
           },
@@ -242,8 +282,8 @@
                 "type": "file",
                 "path": "src/data/source-tree.json",
                 "extension": ".json",
-                "size": 8451,
-                "lines": 317
+                "size": 9927,
+                "lines": 365
               }
             ]
           },
@@ -257,8 +297,16 @@
                 "type": "file",
                 "path": "src/styles/main.css",
                 "extension": ".css",
-                "size": 5626,
-                "lines": 259
+                "size": 6853,
+                "lines": 293
+              },
+              {
+                "name": "theme.js",
+                "type": "file",
+                "path": "src/styles/theme.js",
+                "extension": ".js",
+                "size": 10624,
+                "lines": 373
               }
             ]
           },
@@ -267,8 +315,8 @@
             "type": "file",
             "path": "src/main.js",
             "extension": ".js",
-            "size": 5634,
-            "lines": 185
+            "size": 6289,
+            "lines": 208
           }
         ]
       },
@@ -301,8 +349,16 @@
         "type": "file",
         "path": "start.sh",
         "extension": ".sh",
-        "size": 1359,
-        "lines": 54
+        "size": 3084,
+        "lines": 120
+      },
+      {
+        "name": "stop.sh",
+        "type": "file",
+        "path": "stop.sh",
+        "extension": ".sh",
+        "size": 510,
+        "lines": 18
       },
       {
         "name": "vite.config.js",

@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from routes.earnings import router as earnings_router
 from routes.stock import router as stock_router
+from routes.earnings_snapshot import router as snapshot_router
 from services.database import init_database
 
 app = FastAPI(
@@ -28,6 +29,7 @@ app.add_middleware(
 # Include routers
 app.include_router(earnings_router, prefix="/api/earnings", tags=["earnings"])
 app.include_router(stock_router, prefix="/api/stock", tags=["stock"])
+app.include_router(snapshot_router, prefix="/api/snapshots", tags=["snapshots"])
 
 
 @app.on_event("startup")

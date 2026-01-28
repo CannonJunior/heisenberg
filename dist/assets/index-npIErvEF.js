@@ -2392,6 +2392,128 @@ class StockDetailsModal extends HTMLElement {
         color: var(--color-bearish);
       }
 
+      /* Earnings Snapshots */
+      .snapshots-section {
+        grid-column: span 2;
+      }
+
+      @media (max-width: 900px) {
+        .snapshots-section {
+          grid-column: span 1;
+        }
+      }
+
+      .snapshot-card {
+        background: var(--calendar-day-bg);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        border-left: 3px solid var(--color-primary);
+      }
+
+      .snapshot-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+
+      .snapshot-date {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .snapshot-eps-badge {
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+      }
+
+      .snapshot-eps-badge.beat {
+        background: color-mix(in srgb, var(--color-bullish) 20%, transparent);
+        color: var(--color-bullish);
+      }
+
+      .snapshot-eps-badge.miss {
+        background: color-mix(in srgb, var(--color-bearish) 20%, transparent);
+        color: var(--color-bearish);
+      }
+
+      .snapshot-eps-badge.meet {
+        background: color-mix(in srgb, var(--color-neutral) 20%, transparent);
+        color: var(--text-secondary);
+      }
+
+      .snapshot-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+      }
+
+      @media (max-width: 600px) {
+        .snapshot-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .snapshot-metric {
+        text-align: center;
+        padding: 0.5rem;
+        background: var(--panel-section-bg);
+        border-radius: 0.5rem;
+      }
+
+      .snapshot-metric-label {
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+      }
+
+      .snapshot-metric-value {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        font-family: var(--font-mono);
+        color: var(--text-primary);
+      }
+
+      .snapshot-metric-value.positive {
+        color: var(--color-bullish);
+      }
+
+      .snapshot-metric-value.negative {
+        color: var(--color-bearish);
+      }
+
+      .snapshot-details {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--glass-highlight);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .snapshot-detail-item {
+        display: flex;
+        gap: 0.25rem;
+      }
+
+      .snapshot-detail-value {
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+      }
+
+      .no-snapshots {
+        text-align: center;
+        padding: 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
       /* Analyst Estimates */
       .analyst-section {
         grid-column: span 2;
@@ -2828,7 +2950,7 @@ class StockDetailsModal extends HTMLElement {
   }
   renderContent() {
     if (!this.stockData) return;
-    const { quote, statistics, earnings_history, analyst_estimates } = this.stockData;
+    const { quote, statistics, earnings_history, analyst_estimates, earnings_snapshots } = this.stockData;
     this.shadowRoot.getElementById("price").textContent = `$${quote.price.toFixed(2)}`;
     const changeEl = this.shadowRoot.getElementById("change");
     const changeSign = quote.change >= 0 ? "+" : "";
@@ -2838,6 +2960,7 @@ class StockDetailsModal extends HTMLElement {
     content.innerHTML = `
       ${this.renderQuoteSection(quote)}
       ${this.renderStatisticsSection(statistics)}
+      ${this.renderEarningsSnapshotsSection(earnings_snapshots)}
       ${this.renderEarningsSection(earnings_history)}
       ${this.renderAnalystSection(analyst_estimates)}
     `;
@@ -2985,6 +3108,94 @@ class StockDetailsModal extends HTMLElement {
             </div>
           </div>
         </div>
+      </div>
+    `;
+  }
+  renderEarningsSnapshotsSection(snapshots) {
+    if (!snapshots || snapshots.length === 0) {
+      return `
+        <div class="section snapshots-section">
+          <div class="section-title">
+            <span class="section-title-icon">&#128640;</span>
+            Earnings Day Price Action
+          </div>
+          <div class="no-snapshots">
+            No earnings snapshot data available yet.<br>
+            <small>Data is collected when earnings are reported.</small>
+          </div>
+        </div>
+      `;
+    }
+    const cards = snapshots.map((snap) => {
+      const surprise = snap.eps_surprise_pct;
+      let epsBadge = "";
+      if (surprise !== null && surprise !== void 0) {
+        const surpriseClass = surprise > 0.5 ? "beat" : surprise < -0.5 ? "miss" : "meet";
+        const surpriseText = surprise > 0.5 ? "BEAT" : surprise < -0.5 ? "MISS" : "MET";
+        epsBadge = `<span class="snapshot-eps-badge ${surpriseClass}">${surpriseText} ${surprise >= 0 ? "+" : ""}${surprise.toFixed(1)}%</span>`;
+      }
+      const fmtPct = (val) => {
+        if (val === null || val === void 0) return "--";
+        return `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`;
+      };
+      const fmtPrice = (val) => {
+        if (val === null || val === void 0) return "--";
+        return `$${val.toFixed(2)}`;
+      };
+      return `
+        <div class="snapshot-card">
+          <div class="snapshot-header">
+            <span class="snapshot-date">${snap.earnings_date}</span>
+            ${epsBadge}
+          </div>
+          <div class="snapshot-grid">
+            <div class="snapshot-metric">
+              <div class="snapshot-metric-label">EPS Est.</div>
+              <div class="snapshot-metric-value">${fmtPrice(snap.eps_estimate)}</div>
+            </div>
+            <div class="snapshot-metric">
+              <div class="snapshot-metric-label">EPS Actual</div>
+              <div class="snapshot-metric-value">${fmtPrice(snap.eps_actual)}</div>
+            </div>
+            <div class="snapshot-metric">
+              <div class="snapshot-metric-label">Gap</div>
+              <div class="snapshot-metric-value ${snap.gap_pct > 0 ? "positive" : snap.gap_pct < 0 ? "negative" : ""}">${fmtPct(snap.gap_pct)}</div>
+            </div>
+            <div class="snapshot-metric">
+              <div class="snapshot-metric-label">Day Close</div>
+              <div class="snapshot-metric-value">${fmtPrice(snap.price_close)}</div>
+            </div>
+            <div class="snapshot-metric">
+              <div class="snapshot-metric-label">Next Open</div>
+              <div class="snapshot-metric-value">${fmtPrice(snap.next_day_open)}</div>
+            </div>
+            <div class="snapshot-metric">
+              <div class="snapshot-metric-label">Total Move</div>
+              <div class="snapshot-metric-value ${snap.price_change_pct > 0 ? "positive" : snap.price_change_pct < 0 ? "negative" : ""}">${fmtPct(snap.price_change_pct)}</div>
+            </div>
+          </div>
+          ${snap.next_day_date ? `
+            <div class="snapshot-details">
+              <div class="snapshot-detail-item">
+                <span>Next day:</span>
+                <span class="snapshot-detail-value">${snap.next_day_date}</span>
+              </div>
+              <div class="snapshot-detail-item">
+                <span>Intraday:</span>
+                <span class="snapshot-detail-value">${fmtPct(snap.intraday_move_pct)}</span>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+    return `
+      <div class="section snapshots-section">
+        <div class="section-title">
+          <span class="section-title-icon">&#128640;</span>
+          Earnings Day Price Action
+        </div>
+        ${cards}
       </div>
     `;
   }
@@ -3352,4 +3563,4 @@ if (document.readyState === "loading") {
 } else {
   initApp();
 }
-//# sourceMappingURL=index-CMduMGHU.js.map
+//# sourceMappingURL=index-npIErvEF.js.map

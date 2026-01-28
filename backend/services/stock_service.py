@@ -9,8 +9,10 @@ from typing import Optional
 from datetime import datetime, timedelta
 from models.stock import (
     StockQuote, StockStatistics, EarningsHistory, EarningsHistoryItem,
-    AnalystEstimates, AnalystEstimate, AnalystRating, StockDetails
+    AnalystEstimates, AnalystEstimate, AnalystRating, StockDetails,
+    EarningsSnapshotSummary
 )
+from services.database import get_connection
 
 
 class StockService:
@@ -288,6 +290,42 @@ class StockService:
             traceback.print_exc()
             return AnalystEstimates(symbol=symbol.upper())
 
+    def get_earnings_snapshots(self, symbol: str) -> list[EarningsSnapshotSummary]:
+        """Get earnings snapshots from the database."""
+        try:
+            conn = get_connection()
+            results = conn.execute("""
+                SELECT earnings_date, price_open, price_close,
+                       next_day_date, next_day_open, next_day_close,
+                       gap_pct, price_change_pct, intraday_move_pct,
+                       eps_estimate, eps_actual, eps_surprise_pct
+                FROM earnings_snapshots
+                WHERE symbol = ?
+                ORDER BY earnings_date DESC
+                LIMIT 10
+            """, [symbol.upper()]).fetchall()
+
+            snapshots = []
+            for row in results:
+                snapshots.append(EarningsSnapshotSummary(
+                    earnings_date=row[0],
+                    price_open=row[1],
+                    price_close=row[2],
+                    next_day_date=row[3],
+                    next_day_open=row[4],
+                    next_day_close=row[5],
+                    gap_pct=row[6],
+                    price_change_pct=row[7],
+                    intraday_move_pct=row[8],
+                    eps_estimate=row[9],
+                    eps_actual=row[10],
+                    eps_surprise_pct=row[11]
+                ))
+            return snapshots
+        except Exception as e:
+            print(f"Error fetching earnings snapshots for {symbol}: {e}")
+            return []
+
     def get_stock_details(self, symbol: str) -> Optional[StockDetails]:
         """Get complete stock details for modal display."""
         quote = self.get_quote(symbol)
@@ -297,12 +335,14 @@ class StockService:
         statistics = self.get_statistics(symbol)
         earnings_history = self.get_earnings_history(symbol)
         analyst_estimates = self.get_analyst_estimates(symbol)
+        earnings_snapshots = self.get_earnings_snapshots(symbol)
 
         return StockDetails(
             quote=quote,
             statistics=statistics or StockStatistics(symbol=symbol.upper()),
             earnings_history=earnings_history or EarningsHistory(symbol=symbol.upper(), history=[]),
-            analyst_estimates=analyst_estimates or AnalystEstimates(symbol=symbol.upper())
+            analyst_estimates=analyst_estimates or AnalystEstimates(symbol=symbol.upper()),
+            earnings_snapshots=earnings_snapshots if earnings_snapshots else None
         )
 
 
